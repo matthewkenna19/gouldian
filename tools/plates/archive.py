@@ -30,7 +30,7 @@ def get(url, timeout=120, tries=4):
     return None
 
 def search(q):
-    u = 'https://archive.org/advancedsearch.php?' + urllib.parse.urlencode([('q', q), ('fl[]', 'identifier'), ('fl[]', 'title'), ('fl[]', 'volume'), ('fl[]', 'year'), ('rows', '60'), ('output', 'json')])
+    u = 'https://archive.org/advancedsearch.php?' + urllib.parse.urlencode([('q', q), ('fl[]', 'identifier'), ('fl[]', 'title'), ('fl[]', 'volume'), ('fl[]', 'year'), ('fl[]', 'possible-copyright-status'), ('fl[]', 'licenseurl'), ('fl[]', 'imagecount'), ('fl[]', 'creator'), ('rows', '60'), ('output', 'json')])
     b = get(u); return (json.loads(b).get('response', {}).get('docs', []) if b else [])
 
 def clean(t):
@@ -70,10 +70,21 @@ def main():
         index = {'v': 2, 'items': {}, 'found': {}}
         for d in ('ia', 'un'): subprocess.run(['rm', '-rf', os.path.join(OUT, d)])
     t0 = time.time()
+    # the full words of a few reference books (not plates): e.g. Boddaert's table of Buffon's plates, which names each plate
+    os.makedirs(os.path.join(OUT, 'text'), exist_ok=True)
+    for ts in CFG.get('text_search', []):
+        docs = search(ts['q']); note(f"text search {ts['q']!r}: {len(docs)} found"); index['found'][ts['q']] = [[d.get('identifier'), str(d.get('title'))[:70], str(d.get('volume')), str(d.get('year')), str(d.get('possible-copyright-status') or '')[:40], d.get('imagecount'), str(d.get('creator'))[:40]] for d in docs]
+        for d in [d for d in docs if re.search(ts.get('take', '.'), str(d.get('identifier')) + ' ' + str(d.get('title')), re.I)][:ts.get('max', 4)]:
+            item = d['identifier']; fpth = os.path.join(OUT, 'text', item + '.json')
+            if os.path.exists(fpth): continue
+            b = get(f'https://archive.org/metadata/{item}'); meta = json.loads(b) if b else {}
+            text = pages_text(item, meta.get('files', []))
+            if text: json.dump({'title': str((meta.get('metadata') or {}).get('title'))[:120], 'year': str((meta.get('metadata') or {}).get('year') or (meta.get('metadata') or {}).get('date')), 'pages': text}, open(fpth, 'w'), ensure_ascii=False); note(f'   words of {item}: {len(text)} pages')
+        save(index, 'Reference texts')
     for wk in CFG['works']:
         tag = wk['tag']; items = list(wk.get('items', []))
         for q in wk.get('search', []):
-            docs = search(q); note(f"{wk['name']} | search {q!r}: {len(docs)} found"); index['found'][q] = [[d.get('identifier'), str(d.get('title'))[:70], str(d.get('volume')), str(d.get('year'))] for d in docs]
+            docs = search(q); note(f"{wk['name']} | search {q!r}: {len(docs)} found"); index['found'][q] = [[d.get('identifier'), str(d.get('title'))[:70], str(d.get('volume')), str(d.get('year')), str(d.get('possible-copyright-status') or d.get('licenseurl') or '')[:40], d.get('imagecount'), str(d.get('creator'))[:40]] for d in docs]
             for d in docs: note('   ', d.get('identifier'), '|', str(d.get('title'))[:60], '|', d.get('volume'), '|', d.get('year'))
             if wk.get('take'): items += sorted(d['identifier'] for d in docs if re.search(wk['take'], d['identifier']))
         os.makedirs(os.path.join(OUT, 'ia', tag), exist_ok=True)

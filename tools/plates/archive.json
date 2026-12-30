@@ -141,7 +141,81 @@
     "birdsaustralia8supmath",
     "birdsaustralia12sumath"
    ]
+  },
+  {
+   "tag": "zz",
+   "name": "Survey of further plate books",
+   "search": [
+    "title:(\"monograph of the alcedinidae\") AND mediatype:texts",
+    "title:(\"monograph of the nectariniidae\") AND mediatype:texts",
+    "title:(\"monograph of the phasianidae\") AND mediatype:texts",
+    "title:(\"monograph of the pittidae\") AND mediatype:texts",
+    "title:(\"monograph of the paradiseidae\") AND mediatype:texts",
+    "title:(\"monograph of the bucerotidae\") AND mediatype:texts",
+    "title:(\"monograph of the capitonidae\") AND mediatype:texts",
+    "title:(\"monograph of the meropidae\") AND mediatype:texts",
+    "title:(\"monograph of the coraciidae\") AND mediatype:texts",
+    "title:(\"monograph of the jacamars\") AND mediatype:texts",
+    "title:(\"monograph of the hirundinidae\") AND mediatype:texts",
+    "title:(\"monograph of the turdidae\") AND mediatype:texts",
+    "title:(\"monograph of the pheasants\") AND mediatype:texts",
+    "title:(\"exotic ornithology\") AND mediatype:texts",
+    "title:(\"history of the birds of europe\") AND mediatype:texts",
+    "title:(\"planches coloriées\") AND mediatype:texts",
+    "title:(\"catalogue of the birds in the British Museum\") AND mediatype:texts",
+    "title:(\"history of the birds of New Zealand\") AND mediatype:texts",
+    "title:(\"birds of Ceylon\") AND mediatype:texts",
+    "title:(\"game birds of India\") AND mediatype:texts",
+    "title:(\"genera of birds\") AND mediatype:texts",
+    "title:(\"illustrations of ornithology\") AND mediatype:texts",
+    "title:(\"zoological illustrations\") AND mediatype:texts",
+    "title:(\"fauna japonica\") AND mediatype:texts",
+    "title:(\"oiseaux de la Chine\") AND mediatype:texts",
+    "title:(\"oiseaux d'Afrique\") AND mediatype:texts",
+    "title:(\"galerie des oiseaux\") AND mediatype:texts",
+    "title:(\"oiseaux-mouches\") AND mediatype:texts",
+    "title:(\"birds of America\") AND mediatype:texts AND creator:(Audubon)",
+    "title:(\"american ornithology\") AND mediatype:texts",
+    "title:(\"illustrations of the zoology of South Africa\") AND mediatype:texts",
+    "title:(\"avium species novae\") AND mediatype:texts",
+    "title:(\"biologia centrali-americana\") AND mediatype:texts AND title:(aves)",
+    "title:(\"birds of Africa\") AND mediatype:texts",
+    "title:(\"ornithological miscellany\") AND mediatype:texts",
+    "title:(\"extinct birds\") AND mediatype:texts",
+    "title:(\"avifauna of Laysan\") AND mediatype:texts",
+    "title:(\"coloured figures of the birds of the British Islands\") AND mediatype:texts",
+    "title:(\"birds of the Japanese empire\") AND mediatype:texts",
+    "title:(\"monograph of the paradiseidae or birds of paradise\") AND mediatype:texts",
+    "title:(\"birds of South America\") AND mediatype:texts",
+    "title:(\"argentine ornithology\") AND mediatype:texts",
+    "title:(\"birds of New Guinea\") AND mediatype:texts",
+    "title:(\"handbook to the birds of Australia\") AND mediatype:texts",
+    "title:(\"iconographie ornithologique\") AND mediatype:texts",
+    "title:(\"voyage au pôle sud\") AND mediatype:texts AND title:(zoologie)",
+    "title:(\"ibis\") AND mediatype:texts AND collection:(biodiversity) AND year:[1859 TO 1900]",
+    "title:(\"geographical distribution of the family charadriidae\") AND mediatype:texts",
+    "title:(\"monograph of the tetraoninae\") AND mediatype:texts",
+    "title:(\"monograph of the cinnyridae\") AND mediatype:texts",
+    "title:(\"birds of Asia\") AND mediatype:texts"
+   ]
   }
  ],
- "run": 3
+ "run": 4,
+ "text_search": [
+  {
+   "q": "creator:(Boddaert) AND mediatype:texts",
+   "take": "planches|enlumin|table",
+   "max": 5
+  },
+  {
+   "q": "title:(planches enluminéez) AND mediatype:texts",
+   "take": ".",
+   "max": 4
+  },
+  {
+   "q": "title:(Boddaert) AND title:(table) AND mediatype:texts",
+   "take": ".",
+   "max": 4
+  }
+ ]
 }
