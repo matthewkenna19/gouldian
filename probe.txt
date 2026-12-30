@@ -112,3 +112,4 @@ Gould, The Birds of New Guinea | search 'identifier:birdsnewguineaa*': 5 found
     birdsnewguineaa5goul | The birds of New Guinea and the adjacent Papuan islands : in | v.5 (1875-1888) | 1875
     birdsnewguineaa4goul | The birds of New Guinea and the adjacent Papuan islands : in | v.4 (1875-1888) | 1875
   birdsnewguineaa1goul | v.1 (1875-1888) | pages 242 | text 71 | plates 56 | blank 109 | other 2
+  birdsnewguineaa2goul | v.2 (1875-1888) | pages 248 | text 65 | plates 59 | blank 120 | other 1
