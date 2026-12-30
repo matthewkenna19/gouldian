@@ -221,11 +221,14 @@ textarea{min-height:92px;resize:vertical}
 .updbar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bar);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);font-weight:600}
 .updbar .btn{background:#fff;color:var(--bar);border-color:#fff}
 .logbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:20px;line-height:1;color:var(--accent);margin-left:8px}
+.fold{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)} .fold summary{font-weight:600;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center} .fold[open] summary{margin-bottom:10px} .fold .field+.field{margin-top:10px}
+.unkmark{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font:700 20px/1 var(--display)}
+.unktext{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px!important}
 .logbtn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:15px}
 </style>
 
 <script>
-const BUILD = "20261230-125355";
+const BUILD = "20261230-194001";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -863,9 +866,9 @@ const ID = (() => {
     }
     out.sort((a, b) => b.score - a.score);
     const top = out.length ? out[0].score : 0;
-    return { results: out.filter(r => r.score >= top * 0.35).slice(0, 12), clues: [...new Set(q.clues)], empty: false };
+    return { results: opt.all ? out : out.filter(r => r.score >= top * 0.35).slice(0, 12), clues: [...new Set(q.clues)], empty: false };
   }
-  return { match };
+  return { match, parse: (text, opt = {}) => { if (!index) build(); return parse(text || '', opt); } };
 })();
 
 /* ---------- UI state, routing, shared pieces ---------- */
@@ -884,7 +887,7 @@ const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(docu
 function parseHash(h) {
   h = (h || '').replace(/^#/, '');
   if (TABS.includes(h)) return { name: h };
-  const m = h.match(/^(bird|list|trip)-(.+)$/);
+  const m = h.match(/^(bird|list|trip|unk)-(.+)$/);
   return m ? { name: m[1], id: m[2] } : { name: 'guide' };
 }
 function nav(h) {
@@ -1050,7 +1053,8 @@ function viewBird(code) {
   ${a ? `<div class="pal"><span>Main colours:</span>${a.col.map(c => `<span><i class="dot" style="background:${HEX[c]}"></i>${c}</span>`).join('')}</div>` : ''}
   <div class="row">
     <button class="btn" data-act="wishSheet" data-c="${esc(code)}">☆ Wish list</button>
-    ${act ? `<button class="btn primary" data-act="logHere" data-c="${esc(code)}">+ Log in session</button>` : ''}
+    ${unkCtx() && unkOf(unkCtx()) ? `<button class="btn primary" data-act="unkPick" data-c="${esc(code)}">✓ This is the bird in my note</button>` : ''}
+    ${act ? `<button class="btn ${unkCtx() && unkOf(unkCtx()) ? '' : 'primary'}" data-act="logHere" data-c="${esc(code)}">+ Log in session</button>` : ''}
     ${mark ? `<button class="btn" data-act="untick" data-c="${esc(code)}">Remove my tick</button>` : !life ? `<button class="btn ${act ? '' : 'primary'}" data-act="tick" data-c="${esc(code)}">✓ I've seen this</button>` : ''}
   </div>
   ${body}
@@ -1158,6 +1162,8 @@ function viewSession() {
     <p class="sub">Started ${esc(fmtTime(s.start))} · <span id="ss-elapsed">${fmtDur(Date.now() - s.start)}</span> · <span id="ss-tally">${t.species} species, ${t.birds} birds</span></p>
     <div class="sugg"><input type="search" id="ss-q" data-in="sessQ" placeholder="Add a bird: start typing its name" aria-label="Add a bird" autocomplete="off"><div id="ss-sugg"></div></div>
     <div class="field">Quick add<div class="chips" id="ss-quick"></div></div>
+    <div class="row"><button class="btn grow" data-act="unkNew">✎ Note a bird I can't name</button></div>
+    <div id="ss-unk"></div>
     <div id="ss-list"></div>
     <label class="field">Notes<textarea id="ss-notes" data-in="sessNotes" placeholder="Weather, who you were with, anything worth remembering">${esc(s.notes || '')}</textarea></label>
     <div class="row"><button class="btn primary grow" data-act="endSession">Finish session</button><button class="btn" data-act="cancelSession">Discard</button></div>
@@ -1176,6 +1182,7 @@ function viewSession() {
     <label class="field" id="st-country-f" ${st.region === 'OUT' ? '' : 'hidden'}>Country (two-letter code, e.g. NZ)<input type="text" id="st-country" data-in="stCountry" value="${esc(st.country)}" maxlength="2" autocomplete="off"></label>
     <button class="btn primary" type="submit">Start session</button>
   </form>
+  ${unkAllHtml()}
   <div class="h"><h2>Past sessions</h2><span class="sub num">${past.length || ''}</span></div>
   ${past.length ? `<div class="list">${past.map(x => { const t = tally(x); return `<button class="item" data-act="go" data-h="trip-${esc(x.id)}"><span class="grow"><span class="t">${esc(x.place || 'Unnamed place')}</span><span class="s">${esc(fmtDate(x.start))} · ${t.species} species · ${fmtDur(x.end - x.start)}</span></span><span class="end">${t.lifers ? `<span class="tag gold">${t.lifers} new</span>` : ''}</span></button>`; }).join('')}</div>`
       : '<p class="empty">Your finished sessions will appear here.</p>'}
@@ -1195,6 +1202,7 @@ function sessionParts() {
       <span class="end step"><button data-act="logLess" data-c="${esc(g.c)}" aria-label="One fewer ${esc(b.n)}">−</button><b class="num">${g.n}</b><button data-act="logAdd" data-c="${esc(g.c)}" aria-label="One more ${esc(b.n)}">+</button></span></div>`; }).join('')}</div>`
     : '<p class="empty">No birds logged yet. Search for a name or tap a quick-add bird.</p>';
   const t = tally(s); $('#ss-tally').textContent = `${t.species} species, ${t.birds} birds`;
+  const u = $('#ss-unk'); if (u) u.innerHTML = unkListHtml(s);
 }
 function logSighting(code, delta) {
   const s = activeSession(); if (!s) return;
@@ -1213,6 +1221,7 @@ function viewTrip(id) {
   <div><h1>${esc(s.place || 'Unnamed place')}</h1><p class="sub">${esc(fmtDate(s.start))} · ${esc(fmtTime(s.start))} to ${esc(fmtTime(s.end))} · ${fmtDur(s.end - s.start)} · ${esc(PROTO[s.proto] || '')}${s.region && s.region !== 'OUT' ? ' · ' + s.region : s.country ? ' · ' + esc(s.country) : ''}</p></div>
   <div class="stats"><div class="fact"><b>Species</b><span class="num">${t.species}</span></div><div class="fact"><b>Birds</b><span class="num">${t.birds}</span></div><div class="fact"><b>New for you</b><span class="num">${t.lifers}</span></div></div>
   ${rows.length ? `<div class="list">${rows.map(g => birdRow(g.c, `${isLifer(g) ? '<span class="tag gold">New</span>' : ''}<b class="num">×${g.n}</b>`, esc(fmtTime(g.t)))).join('')}</div>` : '<p class="empty">No birds were logged in this session.</p>'}
+  ${unkListHtml(s, 'Still to identify')}
   ${s.notes ? `<div class="card sec"><h3>Notes</h3><p>${esc(s.notes)}</p></div>` : ''}
   <div class="card stack sec"><h3>Send to eBird</h3>
     ${s.proto === 'Traveling' ? `<label class="field">Distance covered, km (eBird asks for this on travelling counts)<input type="number" id="tr-km" data-in="tripKm" data-id="${esc(s.id)}" min="0" step="0.1" inputmode="decimal" value="${esc(s.km ?? '')}"></label>` : ''}
@@ -1323,14 +1332,15 @@ function render() {
   const key = r.name + (r.id || ''), keep = ui.rendered === key ? v.scrollTop : TABS.includes(r.name) ? (ui.scroll[r.name] || 0) : 0;
   ui.rendered = key;
   v.innerHTML = r.name === 'guide' ? viewGuide() : r.name === 'identify' ? viewIdentify() : r.name === 'near' ? viewNearby() : r.name === 'session' ? viewSession() : r.name === 'lists' ? viewLists()
-    : r.name === 'life' ? viewLife() : r.name === 'bird' ? viewBird(r.id) : r.name === 'list' ? viewList(r.id) : viewTrip(r.id);
+    : r.name === 'life' ? viewLife() : r.name === 'bird' ? viewBird(r.id) : r.name === 'list' ? viewList(r.id) : r.name === 'unk' ? viewUnk(r.id) : viewTrip(r.id);
   if (r.name === 'guide') guideResults();
   if (r.name === 'identify') identResults();
   if (r.name === 'session') sessionParts();
+  if (r.name === 'unk') { if (wmState === 'idle') loadWorldMedia(); if (unkState.id === r.id && unkState.status === 'ready') unkPaint(); else unkLoad(); }
   if (r.name === 'guide' && $('#g-country')) loadNearExtras().then(() => { const el = $('#g-country'); if (el && el.options.length < 3) el.innerHTML = countryOptions().replace('A point on the map', 'Birds of one country…'); });
   if (r.name === 'bird' && !COLS) loadNearExtras().then(() => { if (ui.route.name === 'bird' && ui.route.id === r.id && birdCols(r.id) && !auBy.get(r.id)) render(); });
   if (r.name === 'near') { if (wmState === 'idle') loadWorldMedia(); nearMount(); if ((near.lat != null || near.country) && near.status === 'idle') loadNear(); else nearPaint(); }
-  const tab = TABS.includes(r.name) ? r.name : r.name === 'list' ? 'lists' : r.name === 'trip' ? 'session' : ui.lastTab;
+  const tab = TABS.includes(r.name) ? r.name : r.name === 'list' ? 'lists' : r.name === 'trip' || r.name === 'unk' ? 'session' : ui.lastTab;
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#livedot').hidden = !activeSession();
   v.scrollTop = keep;
@@ -1370,25 +1380,29 @@ function nearStore(key, res) {
   try { localStorage.setItem(NEAR_KEY, JSON.stringify(nearCache)); } catch (e) { /* storage full: keep it in memory */ }
 }
 function nearSavePrefs() { prefs.near = { lat: near.lat == null ? null : +near.lat.toFixed(4), lng: near.lng == null ? null : +near.lng.toFixed(4), radius: near.radius, country: near.country }; lsSave(); }
-async function nearFetch(month) {
-  await loadNearExtras();
+const AUS_FILED_AS = { nezfan1: 'gryfan1' };   /* in Australian records, Rhipidura fuliginosa is the Grey Fantail (now R. albiscapa) */
+async function nearFetch(month, at) {
+  await loadNearExtras(); const p = at || near;
   const url = 'https://api.gbif.org/v1/occurrence/search?classKey=212&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=3000'
     + `&month=${month}&year=2000,${new Date().getFullYear()}`
-    + (near.country ? `&country=${near.country}` : `&geoDistance=${near.lat.toFixed(4)},${near.lng.toFixed(4)},${near.radius}km`);
+    + (p.country ? `&country=${p.country}` : `&geoDistance=${p.lat.toFixed(4)},${p.lng.toFixed(4)},${p.radius}km`);
   const j = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   const counts = (j.facets && j.facets[0] && j.facets[0].counts) || [], by = new Map(); let other = 0;
+  const inAus = p.country ? p.country === 'AU' : (p.lat > -44.5 && p.lat < -9 && p.lng > 112 && p.lng < 154.5);
   for (const c of counts) {
     const hit = GBIF[c.name];
     if (!hit) { other += c.count; continue; }
-    const code = Array.isArray(hit) ? hit[0] : hit;   /* a few GBIF species cover two checklist species: the build puts the more widespread first */
+    /* a few GBIF species cover two checklist species: the build puts the more widespread first; in Australia the one with an Australian account is meant */
+    let code = Array.isArray(hit) ? ((inAus && hit.find(c => auBy.has(c))) || hit[0]) : hit;
+    if (inAus && AUS_FILED_AS[code]) code = AUS_FILED_AS[code];
     by.set(code, (by.get(code) || 0) + c.count);
   }
-  return { t: Date.now(), total: j.count || 0, sp: [...by].sort((a, b) => b[1] - a[1]), other };
+  return { v: 2, au: inAus ? 1 : 0, t: Date.now(), total: j.count || 0, sp: [...by].sort((a, b) => b[1] - a[1]), other };
 }
 async function loadNear(force) {
   if (!nearHasPlace()) return;
   const key = nearKey(), hit = nearCache[key], my = ++near.seq; near.limit = 400;
-  if (hit && !force && Date.now() - hit.t < 45 * 864e5) { near.res = hit; near.old = false; near.status = 'ready'; return nearPaint(); }
+  if (hit && hit.v === 2 && !force && Date.now() - hit.t < 45 * 864e5) { near.res = hit; near.old = false; near.status = 'ready'; return nearPaint(); }
   near.status = 'loading'; near.err = ''; nearPaint();
   try {
     const res = await nearFetch(near.month);
@@ -1791,6 +1805,207 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEve
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) updateReady(); });
 });
 
+/* ---------- Birds you could not name: a note in the session now, the species worked out later ----------
+   A note keeps what you wrote, the time and your position. The review ranks the birds recorded around that spot in that
+   month (the same sighting records as Nearby) by how well they fit the note. */
+const unkOf = id => { const [sid, nid] = String(id || '').split('.'); const s = store.docs.get(sid); const n = s && (s.unk || []).find(x => x.id === nid); return n ? { s, n } : null; };
+const unkCtx = () => ui.route.name === 'unk' ? ui.route.id : (ui.route.name === 'bird' && ui.backTo && ui.backTo.startsWith('unk-') ? ui.backTo.slice(4) : '');
+ui.unkDraft = { text: '', size: -1, cols: [] };
+const unkState = { id: '', status: 'idle', res: null, old: false, limit: 12, seq: 0, where: '' };
+const UNK_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const UNK_PARTS = new Set(['tail', 'head', 'bill', 'beak', 'wing', 'wings', 'bird', 'birds', 'back', 'breast', 'belly', 'crown', 'throat', 'neck', 'legs', 'feet', 'face', 'chest', 'body', 'call', 'song', 'tree', 'trees', 'water', 'ground', 'grass']);
+const sizeChips = (act, cur) => SIZES.map((s, i) => `<button class="chip" data-act="${act}" data-i="${i}" aria-pressed="${cur === i}">${s[1]} <span style="color:inherit;opacity:.7;font-weight:400">${s[2]}</span></button>`).join('');
+const colChips = (act, cur) => Object.keys(HEX).map(c => `<button class="chip" data-act="${act}" data-col="${c}" aria-pressed="${cur.includes(c)}"><i class="dot" style="background:${HEX[c]}"></i>${c}</button>`).join('');
+
+/* the notes of one session, as a list with a button that opens the review */
+function unkListHtml(s, title) {
+  const ns = [...(s.unk || [])].sort((a, b) => b.t - a.t); if (!ns.length) return '';
+  return `<div class="h"><h2>${title || 'To identify'}</h2><span class="sub num">${ns.length}</span></div>
+  <div class="list">${ns.map(n => `<button class="item" data-act="go" data-h="unk-${esc(s.id)}.${esc(n.id)}"><span class="unkmark" aria-hidden="true">?</span><span class="grow"><span class="t unktext">${esc(n.text || 'No words written')}</span>
+    <span class="s">${esc(fmtTime(n.t))}${n.size >= 0 ? ' · ' + SIZES[n.size][1].toLowerCase() : ''}${n.cols && n.cols.length ? ' · ' + esc(n.cols.join(', ')) : ''}${n.lat != null ? ' · position saved' : ''}</span></span><span class="end"><span class="tag gold">Find it</span></span></button>`).join('')}</div>`;
+}
+/* every note still open, across finished sessions (shown on the Session tab when no session is running) */
+function unkAllHtml() {
+  const rows = []; for (const s of sessions()) if (s.end) for (const n of s.unk || []) rows.push({ s, n });
+  if (!rows.length) return '';
+  rows.sort((a, b) => b.n.t - a.n.t);
+  return `<div class="h"><h2>Birds to identify</h2><span class="sub num">${rows.length}</span></div>
+  <div class="list">${rows.map(({ s, n }) => `<button class="item" data-act="go" data-h="unk-${esc(s.id)}.${esc(n.id)}"><span class="unkmark" aria-hidden="true">?</span><span class="grow"><span class="t unktext">${esc(n.text || 'No words written')}</span>
+    <span class="s">${esc(fmtDate(n.t))} · ${esc(fmtTime(n.t))} · ${esc(s.place || 'Unnamed place')}</span></span><span class="end"><span class="tag gold">Find it</span></span></button>`).join('')}</div>`;
+}
+function unkSheet() {
+  const d = ui.unkDraft;
+  openSheet(`<h2>A bird you can't name</h2>
+  <p class="note">Write what you noticed while it is fresh: size, colours, shape, what it was doing, its call. The time and your position are saved with the note, and you can work out the species later from this session.</p>
+  <textarea id="unk-text" data-in="unkDraft" style="min-height:120px" placeholder="e.g. small brown bird with a streaked breast, flicking a long tail, low in scrub by the creek, thin high call" aria-label="What you noticed">${esc(d.text)}</textarea>
+  <div class="field">Size, if you can judge it<div class="chips wrapc">${sizeChips('unkDSize', d.size)}</div></div>
+  <div class="field">Main colours<div class="chips wrapc">${colChips('unkDCol', d.cols)}</div></div>
+  <div class="row"><button class="btn primary grow" data-act="unkSave">Save note</button><button class="btn" data-act="closeSheet">Cancel</button></div>`);
+  const t = $('#unk-text'); if (t) t.focus();
+}
+/* where the note was made: a fresh GPS fix if there is one, else the position asked for now (filled in when it arrives) */
+function unkStamp(sid, nid) {
+  const put = (lat, lng, acc) => { const s = store.docs.get(sid); if (!s) return; const d = clone(s), n = (d.unk || []).find(x => x.id === nid); if (!n || n.lat != null) return; n.lat = +lat.toFixed(5); n.lng = +lng.toFixed(5); n.acc = Math.round(acc || 0); putDoc(d); if (ui.route.name === 'session' && !typing()) sessionParts(); };
+  const fx = near.fix && Date.now() - near.fix.t < 3 * 60000 ? near.fix : null;
+  if (fx) return put(fx.lat, fx.lng, fx.acc);
+  if (!navigator.geolocation) return;
+  try { navigator.geolocation.getCurrentPosition(p => put(p.coords.latitude, p.coords.longitude, p.coords.accuracy), () => {}, { enableHighAccuracy: true, timeout: 25000, maximumAge: 60000 }); } catch (e) { /* no position: the session's place is used instead */ }
+}
+/* the place a note is judged against: its own position, else the session's, else the place chosen in Nearby */
+function unkPlace(s, n) {
+  if (n.lat != null) return { lat: n.lat, lng: n.lng, radius: 25, how: n.acc ? `your position when you wrote the note (to about ${n.acc < 1000 ? n.acc + ' m' : Math.round(n.acc / 1000) + ' km'})` : 'your position when you wrote the note' };
+  if (s.lat != null) return { lat: s.lat, lng: s.lng, radius: 25, how: 'where the session started' };
+  if (near.lat != null && !near.country) return { lat: near.lat, lng: near.lng, radius: near.radius || 25, how: 'the place chosen in Nearby (no position was saved with this note)' };
+  return null;
+}
+const unkSum = n => [n.size >= 0 ? SIZES[n.size][1].toLowerCase() : '', ...(n.cols || [])].filter(Boolean).join(', ') || 'not set';
+function viewUnk(id) {
+  const hit = unkOf(id), sid = String(id || '').split('.')[0], s0 = store.docs.get(sid), back = s0 && s0.end ? 'trip-' + sid : 'session';
+  if (!hit) return `<div class="wrap"><div class="backbar"><button class="btn quiet" data-act="go" data-h="${esc(back)}">‹ Session</button></div><p class="empty">That note is no longer here.</p></div>`;
+  const { s, n } = hit;
+  return `<div class="wrap">
+  <div class="backbar"><button class="btn quiet" data-act="go" data-h="${esc(back)}">‹ ${s.end ? esc(s.place || 'Session') : 'Back to the session'}</button></div>
+  <div><h1>Which bird was it?</h1><p class="sub">Noted ${esc(fmtDate(n.t))} at ${esc(fmtTime(n.t))}${s.place ? ' · ' + esc(s.place) : ''}</p></div>
+  <label class="field">Your note<textarea id="unk-edit" data-in="unkEdit" style="min-height:84px" placeholder="Size, colours, shape, what it was doing, its call">${esc(n.text)}</textarea></label>
+  <details class="fold"${ui.unkFold ? ' open' : ''}><summary>Size and colours<span class="note" id="unk-sum">${esc(unkSum(n))}</span></summary>
+    <div class="field">Size<div class="chips wrapc">${sizeChips('unkSize', n.size)}</div></div>
+    <div class="field">Main colours<div class="chips wrapc">${colChips('unkCol', n.cols || [])}</div></div></details>
+  <div class="row"><button class="btn primary grow" data-act="unkRun">Update suggestions</button><button class="btn quiet" style="color:var(--warn)" data-act="unkDelete">Delete note</button></div>
+  <div id="unk-results" class="stack"></div>
+  </div>`;
+}
+/* how well one bird fits the note, for birds that have no written Australian account: colours, size, and words of the note in its name */
+function unkWorldFit(code, q) {
+  const b = bird(code); let sc = 0, max = 0; const why = [];
+  if (q.cols.length) { const cols = birdCols(code); max += 3 * q.cols.length; if (cols) for (const c of q.cols) { if (cols.includes(c)) { sc += cols.indexOf(c) < 2 ? 3 : 2.5; why.push(c); } else sc -= 1.5; } }
+  if (q.size >= 0) { const sz = birdSize(code); max += 5; if (sz >= 0) { const d = Math.abs(sz - q.size); if (d === 0) { sc += 5; why.push(SIZES[q.size][1].toLowerCase()); } else if (d === 1) sc += 1.5; else sc -= 4; } }
+  const nm = ' ' + (b.n + ' ' + (b.f || '')).toLowerCase().replace(/[^a-z]+/g, ' ') + ' ';
+  for (const w of q.words) if (w.length >= 4 && !UNK_PARTS.has(w) && (nm.includes(' ' + w + ' ') || nm.includes(' ' + w + 's '))) { max += 5; sc += 5; why.push('"' + w + '" in name'); }
+  const checked = why.length, share = q.total ? Math.min(1, Math.max(checked, 1) / q.total) : 1;       /* the rest of the note could not be checked for this bird */
+  return max && sc > 0 ? { pct: Math.max(0.05, Math.min(1, sc / max)) * (0.4 + 0.6 * share), why } : null;
+}
+/* the suggestions for a note: { clues, rows: [{c, fit, why, f, w}], extra: [...] } */
+function unkRank(s, n, res) {
+  const text = n.text || '', opt = { size: n.size, colours: n.cols || [] };
+  const m = ID.match(text, Object.assign({ all: true }, opt)), au = new Map((m.results || []).map(r => [r.c, r]));
+  const p = ID.parse(text, opt), cols = [...p.cols.keys()], size = p.size >= 0 ? p.size : p.refCm ? sizeClass(p.refCm) : -1;
+  const q = { cols, size, words: [...new Set([...p.names.values(), ...p.kws.values()].map(w => String(w).toLowerCase()))] };
+  const clues = m.empty ? [] : m.clues; q.total = clues.length;
+  const out = { clues, rows: [], extra: [], plain: false };
+  if (res && res.sp.length) {
+    const max = res.sp[0][1], lm = Math.log1p(max);
+    for (const [c, cnt] of res.sp) {
+      const f = cnt / max, w = Math.log1p(cnt) / lm;
+      if (!clues.length) { out.rows.push({ c, fit: 1, why: [], f, w, rank: w }); continue; }
+      if (res.au && !auBy.has(c)) continue;                     /* in Australia every regular bird has an account: the rest are strays or filing quirks */
+      const a = au.get(c), fit = a ? { pct: a.pct, why: a.why } : auBy.get(c) ? null : unkWorldFit(c, q);
+      if (fit) out.rows.push({ c, fit: fit.pct, why: fit.why, f, w, rank: fit.pct * (0.35 + 0.65 * w) });
+    }
+    out.plain = !clues.length;
+    out.rows.sort((a, b) => b.rank - a.rank);
+    const here = new Set(res.sp.map(x => x[0]));
+    const best = out.rows.length ? out.rows[0].fit : 0;          /* birds from elsewhere are shown only where they fit the note about as well as the best local bird */
+    if (clues.length) out.extra = (m.results || []).filter(r => !here.has(r.c) && r.pct >= best * 0.85).slice(0, 3).map(r => ({ c: r.c, fit: r.pct, why: r.why }));
+  } else if (clues.length) {
+    /* no sighting records to hand: the description alone, kept to the session's state where one was given */
+    const region = s.region && s.region !== 'OUT' ? s.region : '';
+    out.rows = ID.match(text, Object.assign({ region }, opt)).results.map(r => ({ c: r.c, fit: r.pct, why: r.why, out: r.outOfRange }));
+  }
+  return out;
+}
+function unkRow(r, month) {
+  const b = bird(r.c);
+  const why = r.why && r.why.length ? `<span class="why">${r.why.slice(0, 5).map(w => `<span class="tag">${esc(w)}</span>`).join('')}${r.out ? '<span class="tag rose">not usual in that state</span>' : ''}</span>` : '';
+  const freq = r.w != null ? `<span class="freq"><span class="meter leaf"><i style="width:${Math.max(5, Math.round(r.w * 100))}%"></i></span>${freqWord(r.f)} there in ${month}</span>` : '';
+  return `<div class="item"><button class="rowmain" data-act="open" data-c="${esc(r.c)}">${icon(r.c, b.au && b.au.col)}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s"><i class="sci">${esc(b.s)}</i>${seen(r.c) ? ' <span class="tag">Seen</span>' : ''}</span>${why}${freq}</span></button>
+    ${callMini(r.c, b.n)}<button class="logbtn" data-act="unkPick" data-c="${esc(r.c)}" aria-label="It was a ${esc(b.n)}">✓</button></div>`;
+}
+function unkPaint() {
+  const box = $('#unk-results'), hit = unkOf(ui.route.id); if (!box || !hit) return;
+  const { s, n } = hit, st = unkState, month = UNK_MONTHS[new Date(n.t).getMonth()], place = unkPlace(s, n);
+  const k = unkRank(s, n, st.status === 'ready' ? st.res : null); let html = '';
+  if (st.status === 'loading') html += '<p class="note">Looking up which birds are recorded around that spot…</p>';
+  if (st.status === 'ready' && st.res) {
+    html += `<div class="h"><h2>${k.plain ? 'Birds recorded there' : 'Possible birds'}</h2><span class="sub">${k.plain ? 'most often seen first' : 'best fit first'}</span></div>`;
+    if (k.clues.length) html += `<div class="chips wrapc"><span class="note">Clues used:</span>${k.clues.map(c => `<span class="tag plain">${esc(c)}</span>`).join('')}</div>`;
+    else html += '<p class="note">Add a few details to the note (a colour, a size, a shape, what it was doing) and the list is ranked by how well each bird fits.</p>';
+    html += k.rows.length ? `<div class="list">${k.rows.slice(0, st.limit).map(r => unkRow(r, month)).join('')}</div>${k.rows.length > st.limit ? `<div class="row"><button class="btn grow" data-act="unkMore">Show more (${k.rows.length - st.limit} more)</button></div>` : ''}`
+      : '<p class="empty">None of the birds recorded around that spot fits the note well. Try fewer or different details.</p>';
+    if (k.extra.length) html += `<div class="h"><h2>Fit the note, but not recorded there</h2></div><div class="list">${k.extra.map(r => unkRow(r, month)).join('')}</div>`;
+    html += `<p class="note">Ranked from ${st.res.sp.length} species recorded within ${place.radius} km of ${esc(place.how)} in ${month} (GBIF sighting records${st.old ? ', saved earlier on this phone' : ''}), by how well each fits your words, size and colours. Tap a bird to compare its plate, photos and call; tap ✓ when you have found it. These are leads to check, not a confirmed ID.</p>`;
+  } else if (st.status !== 'loading') {
+    const whyNot = !place ? 'No position was saved with this note or its session, so the birds are judged on the description alone. Choose a place in Nearby to include what is recorded there.'
+      : navigator.onLine === false ? 'You are offline, so the birds recorded around that spot could not be looked up. These fit the description alone.' : 'The sighting records could not be reached just now. These fit the description alone.';
+    if (k.rows.length) html += `<div class="h"><h2>Possible birds</h2><span class="sub">on the description alone</span></div><div class="chips wrapc"><span class="note">Clues used:</span>${k.clues.map(c => `<span class="tag plain">${esc(c)}</span>`).join('')}</div><div class="list">${k.rows.map(r => unkRow(r, month)).join('')}</div>`;
+    else html += `<p class="empty">${k.clues.length ? 'Nothing in the Australian accounts fits that description well.' : 'Add a few details to the note first: a colour, a size, a shape or what the bird was doing.'}</p>`;
+    html += `<p class="note">${whyNot}</p>${place ? '<div class="row"><button class="btn" data-act="unkRetry">Try again</button></div>' : ''}`;
+  }
+  box.innerHTML = html; if (typeof lazyBg === 'function') lazyBg();
+}
+/* looks up the birds recorded around the note's place in its month (kept on the phone, shared with Nearby) */
+async function unkLoad(force) {
+  const hit = unkOf(ui.route.id); if (!hit) return;
+  const { s, n } = hit, st = unkState, place = unkPlace(s, n), my = ++st.seq;
+  if (st.id !== ui.route.id) { st.id = ui.route.id; st.limit = 12; st.res = null; st.status = 'idle'; }
+  if (!place) { st.status = 'none'; return unkPaint(); }
+  const month = new Date(n.t).getMonth() + 1, key = `${place.lat.toFixed(2)},${place.lng.toFixed(2)},${place.radius},${month}`, saved = nearCache[key];
+  if (saved && saved.v === 2 && !force && Date.now() - saved.t < 45 * 864e5) { st.res = saved; st.old = false; st.status = 'ready'; return unkPaint(); }
+  st.status = 'loading'; unkPaint();
+  try {
+    const res = await nearFetch(month, place);
+    if (my !== st.seq) return;
+    nearStore(key, res); st.res = res; st.old = false; st.status = 'ready';
+  } catch (e) {
+    if (my !== st.seq) return;
+    if (saved) { st.res = saved; st.old = true; st.status = 'ready'; } else { st.res = null; st.status = 'error'; }
+  }
+  if (ui.route.name === 'unk') unkPaint();
+}
+function unkEditNote(fn, delay) { const hit = unkOf(ui.route.id); if (!hit) return; const d = clone(hit.s), n = d.unk.find(x => x.id === hit.n.id); fn(n); putDoc(d, delay || 0); }
+const UNK_ACT = {
+  unkNew() { if (!activeSession()) return; unkSheet(); },
+  unkDSize(el) { const i = +el.dataset.i, d = ui.unkDraft; d.size = d.size === i ? -1 : i; el.parentNode.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.i === d.size))); },
+  unkDCol(el) { const c = el.dataset.col, d = ui.unkDraft; d.cols = d.cols.includes(c) ? d.cols.filter(x => x !== c) : [...d.cols, c]; el.setAttribute('aria-pressed', String(d.cols.includes(c))); },
+  unkSave() {
+    const s = activeSession(), d = ui.unkDraft, t = $('#unk-text'), text = (t ? t.value : d.text).trim().slice(0, 1500);
+    if (!s) return closeSheet();
+    if (!text && d.size < 0 && !d.cols.length) { toast('Write a few words first.'); if (t) t.focus(); return; }
+    const doc = clone(s), n = { id: uid('u'), t: Date.now(), text, size: d.size, cols: d.cols.slice(), lat: null, lng: null };
+    doc.unk = [...(doc.unk || []), n]; putDoc(doc);
+    ui.unkDraft = { text: '', size: -1, cols: [] }; closeSheet(); render(); toast('Note saved. Find it later under "To identify".');
+    unkStamp(s.id, n.id);
+  },
+  unkSize(el) { const i = +el.dataset.i; unkEditNote(n => { n.size = n.size === i ? -1 : i; }); const hit = unkOf(ui.route.id); el.parentNode.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.i === hit.n.size))); ui.unkFold = 1; const sm = $('#unk-sum'); if (sm) sm.textContent = unkSum(hit.n); unkState.limit = 12; unkPaint(); },
+  unkCol(el) { const c = el.dataset.col; unkEditNote(n => { n.cols = (n.cols || []).includes(c) ? n.cols.filter(x => x !== c) : [...(n.cols || []), c]; }); el.setAttribute('aria-pressed', String(unkOf(ui.route.id).n.cols.includes(c))); ui.unkFold = 1; const sm = $('#unk-sum'); if (sm) sm.textContent = unkSum(unkOf(ui.route.id).n); unkState.limit = 12; unkPaint(); },
+  unkRun() { const t = $('#unk-edit'); if (t) unkEditNote(n => { n.text = t.value.trim().slice(0, 1500); }); unkState.limit = 12; if (unkState.status === 'ready') unkPaint(); else unkLoad(true); const box = $('#unk-results'); if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+  unkMore() { unkState.limit += 12; unkPaint(); },
+  unkRetry() { unkLoad(true); },
+  unkDelete() {
+    const hit = unkOf(ui.route.id); if (!hit) return;
+    const before = clone(hit.s), d = clone(hit.s); d.unk = d.unk.filter(x => x.id !== hit.n.id); putDoc(d);
+    nav(hit.s.end ? 'trip-' + hit.s.id : 'session');
+    toast('Note deleted.', 'Undo', () => { const cur = store.docs.get(before.id); if (!cur) return; const r = clone(cur); r.unk = [...(r.unk || []), hit.n]; putDoc(r); render(); });
+  },
+  /* "it was this one": the note becomes a sighting in its session, at the time the note was written */
+  unkPick(el) {
+    const hit = unkOf(unkCtx()), code = el.dataset.c; if (!hit || !code) return;
+    const d = clone(hit.s), n = hit.n, first = !seen(code), g = d.sightings.find(x => x.c === code);
+    d.unk = d.unk.filter(x => x.id !== n.id);
+    if (g) g.n += 1; else d.sightings.push({ c: code, n: 1, t: n.t, d: (n.text || '').slice(0, 300) });
+    putDoc(d); ui.backTo = '';
+    nav(hit.s.end ? 'trip-' + hit.s.id : 'session');
+    toast(`${bird(code).n} logged at ${fmtTime(n.t)}.${first ? ' New for your life list.' : ''}`, 'Undo', () => {
+      const cur = store.docs.get(hit.s.id); if (!cur) return; const r = clone(cur), x = r.sightings.find(y => y.c === code);
+      if (x) { x.n -= 1; if (x.n <= 0) r.sightings = r.sightings.filter(y => y !== x); }
+      r.unk = [...(r.unk || []), n]; putDoc(r); render();
+    });
+  },
+};
+const UNK_IN = {
+  unkDraft(el) { ui.unkDraft.text = el.value; },
+  unkEdit(el) { unkEditNote(n => { n.text = el.value.slice(0, 1500); }, 900); },
+};
+
 /* ---------- actions (clicks), inputs and forms ---------- */
 const slug = s => (s || 'session').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'session';
 const runMatch = () => { const d = ui.ident; d.res = ID.match(d.text, { region: d.region === 'WORLD' ? '' : d.region, size: d.size, colours: d.cols }); };
@@ -1913,6 +2128,7 @@ const IN = {
   lifeSort(el) { ui.lifeSort = el.value; render(); },
   tripKm(el) { const s = store.docs.get(el.dataset.id); if (!s) return; const d = clone(s); d.km = Math.max(0, Number(el.value) || 0); putDoc(d, 1200); },
 };
+Object.assign(ACT, UNK_ACT); Object.assign(IN, UNK_IN);
 const FORM = {
   startSession() {
     if (activeSession()) return render();
