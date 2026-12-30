@@ -1,3 +1,4 @@
 text search 'creator:(Boddaert) AND mediatype:texts': 20 found
    words of tabledesplanches00bodd: 96 pages
 text search 'title:(planches enluminéez) AND mediatype:texts': 1 found
+text search 'title:(Boddaert) AND title:(table) AND mediatype:texts': 0 found
