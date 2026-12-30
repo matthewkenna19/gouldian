@@ -212,3 +212,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   argentineornitho02sclarich | 2 | pages 304 | text 238 | plates 12 | blank 34 | other 17
   generabirds1gray | 1 | pages 596 | text 241 | plates 125 | blank 213 | other 13
   generabirds2gray | 2 | pages 392 | text 161 | plates 83 | blank 132 | other 12
+  generabirds3gray | 3 | pages 570 | text 175 | plates 118 | blank 264 | other 9
