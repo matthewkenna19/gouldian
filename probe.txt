@@ -19,3 +19,4 @@
   birdsaustralia3math | v.3 (1913-1914) | pages 692 | text 440 | plates 77 | blank 166 | other 5
   birdsaustralia4math | v.4 (1914-1915) | pages 426 | text 286 | plates 36 | blank 95 | other 5
   birdsaustralia5math | v.5 (1915-1916) | pages 546 | text 385 | plates 44 | blank 103 | other 10
+  birdsaustralia6math | v.6 (1916-1917) | pages 648 | text 457 | plates 52 | blank 128 | other 7
