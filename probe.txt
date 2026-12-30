@@ -10,3 +10,4 @@
   planchesenlumin04mart | t.4 | pages 216 | text 1 | plates 106 | blank 94 | other 11
   planchesenlumin05mart | t.5 | pages 216 | text 1 | plates 105 | blank 100 | other 6
   planchesenlumin06mart | t.6 | pages 216 | text 0 | plates 101 | blank 109 | other 2
+  planchesenlumin07mart | t.7 | pages 216 | text 5 | plates 100 | blank 106 | other 2
