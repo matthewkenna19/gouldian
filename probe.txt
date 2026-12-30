@@ -182,3 +182,8 @@ Gould, A Century of Birds from the Himalaya Mountains | search 'title:(century o
     IT-F10098-TO01168925_Images | A century of birds from the Himalaya mountains / John Gould | None | 1832
     centurybirdsfro00Goul | A century of birds from the Himalaya Mountains | None | 1831
   SynopsisBirdsAu00Goul | 1 | pages 320 | text 89 | plates 71 | blank 155 | other 2
+Gould, Birds of the Beagle | search 'title:(zoology of the voyage) AND title:(Beagle) AND title:(birds)': 4 found
+    NHM_UK_L_3967751001 | The zoology of the voyage of H.M.S. Beagle, under the comman | None | 1839
+    biostor-111741 | The zoology of the voyage of HMS Beagle. Part III. Birds: ne | 126 | 2006
+    NHM_UK_L_3967753001 | The zoology of the voyage of H.M.S. Beagle, under the comman | None | 1839
+    NHM_UK_L_3967752001 | The zoology of the voyage of H.M.S. Beagle, under the comman | None | 1839
