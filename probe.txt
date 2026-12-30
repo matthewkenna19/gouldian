@@ -66,3 +66,35 @@ Morris, A History of British Birds | search 'title:(history of British birds) AN
   birdsEuropeIIIGoul | v.3 (1837) | pages 394 | text 98 | plates 92 | blank 200 | other 0
   birdsEuropeIVGoul | v.4 (1837) | pages 436 | text 105 | plates 102 | blank 225 | other 1
   birdsEuropeVGoul | v.5 (1837) | pages 436 | text 108 | plates 102 | blank 221 | other 1
+Gould, The Birds of Australia | search 'identifier:birdsAustralia*': 30 found
+    birdsaustralia4goula | The Birds of Australia : in seven volumes | v.4 (1848) [Colourist's copy] | 1848
+    birdsaustralia6math | The birds of Australia | v.6 (1916-1917) | 1910
+    birdsaustralia2math | The birds of Australia | v.2 (1912-1913) | 1910
+    birdsAustraliav1Goul | The birds of Australia | v.1 (1848) | 1840
+    birdsAustraliav5Goul | The birds of Australia | v.5 (1848) | 1840
+    birdsaustralia1goul | The Birds of Australia : in seven volumes | v.1 (1848) [Colourist's Copy] | 1848
+    birdsaustralia5math | The birds of Australia | v.5 (1915-1916) | 1910
+    birdsaustralia7math | The birds of Australia | v.7 (1918-1919) | 1910
+    birdsAustraliav7Goul | The birds of Australia | v.7 (1848) | 1840
+    birdsaustralia3goul | The Birds of Australia : in seven volumes | v.3 (1848) | 1848
+    birdsaustralia8supmath | The birds of Australia | v.8:suppl.1 (1920); v.10:suppl.2 (1923); v.11:suppl.3 (1924) | 1910
+    birdsAustraliav2Goul | The birds of Australia | v.2 (1848) | 1840
+    birdsAustraliav4Goul | The birds of Australia | v.4 (1848) | 1840
+    birdsaustralia1math | The birds of Australia | v.1 (1910-1911) | 1910
+    birdsaustralia12sumath | The birds of Australia | v.12:suppl.4-5 (1925) | 1910
+    birdsAustraliasSuppGoul | The birds of Australia, supplement | None | 1851
+    birdsaustralia5goul | The Birds of Australia : in seven volumes | v.5 (1848) | 1848
+    birdsaustralia0000pari | Birds Australia | None | 2000
+    birdsaustralia9math | The birds of Australia | v.9 (1921-1922) | 1910
+    birdsaustraliaxiimath | The birds of Australia | v.12 (1925-1927) | 1910
+    birdsAustraliav3Goul | The birds of Australia | v.3 (1848) | 1840
+    birdsaustralia11math | The birds of Australia | v.11 (1923-1924) | 1910
+    birdsaustralia2goul | The Birds of Australia : in seven volumes | v.2 (1848) | 1848
+    birdsaustralia3math | The birds of Australia | v.3 (1913-1914) | 1910
+    birdsaustralia8math | The birds of Australia | v.8 (1919-1920);suppl.1 (1920) | 1910
+    birdsaustralia10math | The birds of Australia | v.10 (1922-1923);suppl.2 (1923) | 1910
+    birdsaustralia4math | The birds of Australia | v.4 (1914-1915) | 1910
+    birdsaustralia6goul | The Birds of Australia : in seven volumes | v.6 (1848) | 1848
+    birdsaustraliasuppgoula | The Birds of Australia : in seven volumes | supplement volume (1869) | 1848
+    birdsAustraliav6Goul | The birds of Australia | v.6 (1848) | 1840
+  birdsAustraliasSuppGoul | None | pages 340 | text 92 | plates 81 | blank 161 | other 2
