@@ -34,3 +34,23 @@ Gould, The Birds of Great Britain | search 'identifier:birdsgreatbrita*': 14 fou
       leaf 0 is a plate | matched to [] 
       leaf 1 is a plate | matched to [] 
     plates matched to a bird 0 | not matched 2
+  birdsgreatbrita4goul | The birds of Great Britain | v.4 (1873) | files: *_chocr.html.gz, *_djvu.txt, *_djvu.xml, *_hocr.html, *_hocr_pageindex.json.gz, *_hocr_searchtext.txt.gz, *_jp2.zip, *_scandata.xml
+    text from searchtext: 2537 pages
+    pages with only a few words (possible plates): 1150
+      leaf 1 | H : a 2.3, : mye rs ee || next: a y: :
+      leaf 2 | a y: : || next: 9h et un a ke YE EG = 6 a a HO 55 hd nh ee 0 ie Gi od 0 ts a ha Be at
+      leaf 3 | 9h et un a ke YE EG = 6 a a HO 55 hd nh ee 0 ie Gi od 0 ts a ha Be at || next: Sed Sy
+      leaf 4 | Sed Sy || next: Ses UsseRy:
+      leaf 5 | Ses UsseRy: || next: a Gonaslesaunsquansass : SS
+      leaf 6 | a Gonaslesaunsquansass : SS || next: : By PS y — 5 : fr aN Z ~ Z = ’ Weare SSN Vg . / US se ; 46UG0SS UUSNE
+      leaf 7 | : By PS y — 5 : fr aN Z ~ Z = ’ Weare SSN Vg . / US se ; 46UG0SS UUSNESEeEUewUeEUEEGEEES E || next: s os a s ® es a a 2
+      leaf 8 | s os a s ® es a a 2 || next: HOBBS AE SS G55 60 GN ANSE 6 EE MESH OES OBES ORRY GEBS CEES SSW ERS U
+      leaf 9 | HOBBS AE SS G55 60 GN ANSE 6 EE MESH OES OBES ORRY GEBS CEES SSW ERS UU RE Re SESE Nse BEE || next: Vine™ DEM CPE MEN te > 4 : Te TQ a / - : : SCs se 2S §)
+      leaf 10 | Vine™ DEM CPE MEN te > 4 : Te TQ a / - : : SCs se 2S §) || next:  
+      leaf 12 | 9 || next: ASS NS ae LAS LS
+      leaf 13 | ASS NS ae LAS LS || next: NLR
+      leaf 14 | NLR || next: Bseeuuew
+      leaf 15 | Bseeuuew || next: A
+  page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
+      leaf 1 is a plate | matched to [] 
+    plates matched to a bird 0 | not matched 1
