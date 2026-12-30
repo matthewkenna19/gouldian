@@ -200,3 +200,12 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   Exoticornitholo00Scla: left alone, the library does not mark it as out of copyright (Not in copyright)
   AviumspeciesnovISpix | t.1 (1838) | pages 326 | text 3 | plates 104 | blank 215 | other 1
   AviumspeciesnovIISpix | t.2 (1825) | pages 344 | text 0 | plates 118 | blank 220 | other 2
+  Iconographieorn00DesMA: left alone, the library does not mark it as out of copyright (Not in copyright)
+Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological miscellany") AND mediatype:texts': 5 found
+    Ornithologicalm2 | Ornithological miscellany | v.2 (1877) | 1876
+    ornithologicalmi03rowl | Ornithological miscellany | v.3 (1878) | 1876
+    jstor-4070282 | Ornithological Miscellany from Audubon Wardens | 26 | 1909
+    ornithologicalmi01rowl | Ornithological miscellany | v.1 (1876) | 1876
+    biostor-125333 | Ornithological Miscellany from Audubon Wardens | 26 | 1909
+  Ornithologicalm2: left alone, the library does not mark it as out of copyright (Not in copyright)
+  argentineornitho01sclarich | 1 | pages 264 | text 218 | plates 12 | blank 22 | other 8
