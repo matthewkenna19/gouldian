@@ -79,12 +79,12 @@ def text_lines(im, box):
         else: up += hi / f; nu += 1; right += cx > mid
     return round(lev), round(up), (round(right / nu, 2) if nu else None)
 
-def read_words(im):
+def read_words(im, lang='eng'):
     try:
         import pytesseract
         g = im.convert('L'); s = 2 if max(g.size) < 1400 else 1
         if s > 1: g = g.resize((g.width * s, g.height * s), Image.LANCZOS)
-        return re.sub(r'\s+', ' ', pytesseract.image_to_string(g, config='--psm 6')).strip()[:300]
+        return re.sub(r'\s+', ' ', pytesseract.image_to_string(g, lang=lang, config='--psm 6')).strip()[:300]
     except Exception as e: return ''
 
 def one(job):
@@ -102,10 +102,13 @@ def one(job):
     lev, up, right = text_lines(page, box)
     s = {a: bird(page.rotate(a, expand=True) if a else page)[0] for a in (0, 90, 270)}
     words = {}                                                   # the lettering beside the artwork, read as it would run on an upright plate
-    if H - y1 > 0.02 * H: words['below'] = read_words(page.crop((0, int(y1 - pad), W, H)))
-    if W - x1 > 0.02 * W: words['right'] = read_words(page.crop((int(x1 - pad), 0, W, H)).rotate(270, expand=True))
-    if x0 > 0.02 * W: words['left'] = read_words(page.crop((0, 0, int(x0 + pad), H)).rotate(90, expand=True))
-    if tag == 'bu' and y0 > 0.02 * H: words['above'] = read_words(page.crop((0, 0, W, int(y0 + pad))))      # Buffon: the plate number is printed above the picture
+    lang = 'fra+eng' if tag == 'bu' else 'eng'
+    # each strip takes in at least the outer quarter of the page, so that lettering printed close under the picture (inside the
+    # box found for the artwork) is read as well
+    words['below'] = read_words(page.crop((0, int(min(y1 - pad, 0.75 * H)), W, H)), lang)
+    words['right'] = read_words(page.crop((int(min(x1 - pad, 0.75 * W)), 0, W, H)).rotate(270, expand=True), lang)
+    words['left'] = read_words(page.crop((0, 0, int(max(x0 + pad, 0.25 * W)), H)).rotate(90, expand=True), lang)
+    if tag == 'bu': words['above'] = read_words(page.crop((0, 0, W, int(max(y0 + pad, 0.2 * H)))), lang)      # Buffon: the plate number is printed above the picture
     out = page.crop((int(x0), int(y0), int(round(x1)), int(round(y1)))); w, h = out.size; f = CFG.get('side', 600) / max(w, h)
     if f < 1: out = out.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
     os.makedirs(os.path.join(OUT, 'fit', tag), exist_ok=True); out.save(os.path.join(OUT, 'fit', tag, key + '.jpg'), quality=83, optimize=True)

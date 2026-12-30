@@ -31,7 +31,7 @@ jobs:
       - run: pip install --quiet pillow numpy onnxruntime opencv-python-headless pytesseract
       - name: Text reader and bird detector
         run: |
-          sudo apt-get install -y -qq tesseract-ocr > /dev/null
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-fra > /dev/null
           curl -sL -o yolox_tiny.onnx https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx
           ls -la yolox_tiny.onnx
       - name: Open the results branch
