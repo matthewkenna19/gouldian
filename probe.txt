@@ -231,3 +231,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   historybirdsEurIIIBree | v.3 (1862) | pages 384 | text 247 | plates 48 | blank 83 | other 3
   historybirdsEurIVBree | v.4 (1863) | pages 380 | text 229 | plates 51 | blank 98 | other 0
   avifaunaLaysannplatRoth | plates | pages 182 | text 1 | plates 67 | blank 97 | other 13
+  galeriedesoisea1viei | t.1=pt.1-2 (1825) | pages 826 | text 407 | plates 412 | blank 0 | other 3
