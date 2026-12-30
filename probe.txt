@@ -209,3 +209,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
     biostor-125333 | Ornithological Miscellany from Audubon Wardens | 26 | 1909
   Ornithologicalm2: left alone, the library does not mark it as out of copyright (Not in copyright)
   argentineornitho01sclarich | 1 | pages 264 | text 218 | plates 12 | blank 22 | other 8
+  argentineornitho02sclarich | 2 | pages 304 | text 238 | plates 12 | blank 34 | other 17
