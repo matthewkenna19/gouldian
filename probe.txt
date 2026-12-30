@@ -41,3 +41,4 @@ Catalogue of the Birds in the British Museum (1874-98) | search 'title:("catalog
   catalogueofbirds09brit | Vol 9 - Vol 9 | pages 346 | text 241 | plates 8 | blank 90 | other 3
   catalogueofbirds10brit | Vol 10 - Vol 10 | pages 746 | text 554 | plates 13 | blank 161 | other 14
   catalogueofbirds11brit | Vol 11 - Vol 11 | pages 498 | text 244 | plates 19 | blank 224 | other 7
+  catalogueofbirds12brit | Vol 12 - Vol 12 | pages 928 | text 644 | plates 18 | blank 199 | other 63
