@@ -5,3 +5,4 @@
   monographrampha00goul | None | pages 172 | text 57 | plates 34 | blank 77 | other 0
   monographtrogon1goula | pt.1 (1858) | pages 34 | text 15 | plates 14 | blank 1 | other 1
   monographtrogon2goul | pt.2 (1869) | pages 54 | text 26 | plates 14 | blank 0 | other 11
+  monographtrogon3goul | pt.3 (1875) | pages 48 | text 23 | plates 12 | blank 1 | other 9
