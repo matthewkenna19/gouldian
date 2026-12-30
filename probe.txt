@@ -176,3 +176,9 @@ Gould, Trochilidae | search 'title:(Trochilidae) AND creator:(Gould)': 13 found
   monographTrochi4Goul | v.4 | pages 340 | text 95 | plates 85 | blank 152 | other 4
   monographTrochi5Goul | v.5 | pages 326 | text 84 | plates 80 | blank 156 | other 2
   monographTrochiSupplementGoul | (1887) [Supplement] | pages 336 | text 112 | plates 59 | blank 158 | other 3
+Gould, A Century of Birds from the Himalaya Mountains | search 'title:(century of birds) AND creator:(Gould)': 4 found
+    dli.pahar.0121 | A Century of Birds from the Himalaya Mountains | None | 1831
+    dli.pahar.0129 | Century of Birds from the Himalaya Mountains | None | 1832
+    IT-F10098-TO01168925_Images | A century of birds from the Himalaya mountains / John Gould | None | 1832
+    centurybirdsfro00Goul | A century of birds from the Himalaya Mountains | None | 1831
+  SynopsisBirdsAu00Goul | 1 | pages 320 | text 89 | plates 71 | blank 155 | other 2
