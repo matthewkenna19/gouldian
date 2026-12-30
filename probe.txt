@@ -186,3 +186,4 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   monographCapito00Mars | None | pages 785 | text 201 | plates 74 | blank 368 | other 138
   monographmeropi00dres | None | pages 246 | text 115 | plates 34 | blank 87 | other 6
   monographcoraci00dres | None | pages 202 | text 89 | plates 29 | blank 80 | other 0
+  monographofjacam00scla | None | pages 364 | text 171 | plates 56 | blank 102 | other 31
