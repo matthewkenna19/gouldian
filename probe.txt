@@ -199,3 +199,4 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   monographpheasa4Beeb: left alone, the library does not mark it as out of copyright (Not in copyright)
   Exoticornitholo00Scla: left alone, the library does not mark it as out of copyright (Not in copyright)
   AviumspeciesnovISpix | t.1 (1838) | pages 326 | text 3 | plates 104 | blank 215 | other 1
+  AviumspeciesnovIISpix | t.2 (1825) | pages 344 | text 0 | plates 118 | blank 220 | other 2
