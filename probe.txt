@@ -233,3 +233,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   avifaunaLaysannplatRoth | plates | pages 182 | text 1 | plates 67 | blank 97 | other 13
   galeriedesoisea1viei | t.1=pt.1-2 (1825) | pages 826 | text 407 | plates 412 | blank 0 | other 3
   galeriedesoisea2viei | t.2=pt.3-5 (1825) | pages 469 | text 247 | plates 210 | blank 0 | other 8
+  galeriedesoisea00viei | suppl. (1826) | pages 178 | text 50 | plates 120 | blank 0 | other 4
