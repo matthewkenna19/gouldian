@@ -56,3 +56,4 @@ Morris, A History of British Birds | search 'title:(history of British birds) AN
   historyofbritish01morr | v.1 [1863-1866?] | pages 322 | text 224 | plates 48 | blank 37 | other 9
   historyofbritish02morr | v.2 [1863-1866?] | pages 302 | text 196 | plates 51 | blank 47 | other 4
   historyofbritish4186morr | v.4[1863-1866?] | pages 444 | text 240 | plates 48 | blank 150 | other 2
+  historyofbritish06morr | v.6 [1863-1866?] | pages 278 | text 177 | plates 41 | blank 51 | other 5
