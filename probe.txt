@@ -219,3 +219,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   nouveaurecueildv4temm | v.4 (1838) | pages 576 | text 289 | plates 130 | blank 152 | other 1
   nouveaurecueild00temm | v.5 (1838) | pages 680 | text 389 | plates 123 | blank 163 | other 1
   historybirdsnew1bull | 1 | pages 396 | text 337 | plates 27 | blank 28 | other 0
+  historybirdsnew2bull | 2 | pages 440 | text 343 | plates 26 | blank 65 | other 2
