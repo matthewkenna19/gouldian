@@ -16,3 +16,4 @@
   planchesenlumin10mart | t.10 | pages 232 | text 0 | plates 107 | blank 118 | other 3
   birdsaustralia1math | v.1 (1910-1911) | pages 462 | text 269 | plates 70 | blank 117 | other 2
   birdsaustralia2math | v.2 (1912-1913) | pages 668 | text 470 | plates 61 | blank 133 | other 0
+  birdsaustralia3math | v.3 (1913-1914) | pages 692 | text 440 | plates 77 | blank 166 | other 5
