@@ -128,7 +128,10 @@ def main():
             if fit.get(f"{item}_{p['n']}", {}).get('v') != 3: jobs.append((it['tag'], item, p['n']))
     print('plates to do:', len(jobs), flush=True); t0 = time.time(); done = 0
     with ThreadPoolExecutor(CFG.get('threads', 4)) as ex:
-        for key, rec in ex.map(one, jobs):
+        def safe(job):
+            try: return one(job)
+            except Exception as e: print('failed on', job, str(e)[:120], flush=True); return f'{job[1]}_{job[2]}', None
+        for key, rec in ex.map(safe, jobs):
             fit[key] = rec or {'fail': 1, 'v': 3}; done += 1
             if done % 300 == 0: save(fit, f'Plates cut to the artwork, lettering read: {done} of {len(jobs)}'); print(done, f'{time.time() - t0:.0f} s', flush=True)
             if time.time() - t0 > CFG.get('minutes', 300) * 60: break
