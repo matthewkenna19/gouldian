@@ -235,3 +235,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   galeriedesoisea2viei | t.2=pt.3-5 (1825) | pages 469 | text 247 | plates 210 | blank 0 | other 8
   galeriedesoisea00viei | suppl. (1826) | pages 178 | text 50 | plates 120 | blank 0 | other 4
   Histoirenaturel00Less | None | pages 456 | text 250 | plates 86 | blank 26 | other 90
+  lestrochilides00less | None | pages 230 | text 191 | plates 0 | blank 19 | other 16
