@@ -189,3 +189,4 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   monographofjacam00scla | None | pages 364 | text 171 | plates 56 | blank 102 | other 31
   monographofhirun01shar | 1 | pages 566 | text 326 | plates 40 | blank 186 | other 11
   monographofhirun02shar | 2 | pages 466 | text 232 | plates 33 | blank 187 | other 10
+  mobot31753003757629 | v.1 (1898-1899) | pages 542 | text 315 | plates 144 | blank 0 | other 79
