@@ -48,7 +48,7 @@ HINT = re.compile(r'Gould|Keulemans|Smit\b|Wolf\b|Audubon|Naumann|Buffon|Temminc
 SKIP = re.compile(r'\beggs?\b|\bnests?\b|skelet|skull|\bbones?\b|anatom|(?<!Stray )\bfeathers?\b|specimen|taxiderm|stamp|\bcoins?\b|banknote|coat of arms|\blogo|\bflag|sculpt|statue|mural|graffiti|\bmaps?\b|distribution|\bicon\b|silhouette|\bheads?\b|\bfeet\b|\bfoot\b|tongue|embryo|Millot|Larousse|Naturalis Biodiversity Center - (RMNH|ZMA)|Birds and nature|sonogram|spectrogram|\.svg$|\.pdf$|\.djvu$|\.ogg$|\.mp3$|\.wav$|\.webm$|\.ogv$', re.I)
 GOOD = [(6, r'Gould|Richter'), (5, r'Audubon|Keulemans|Joseph Wolf|\bWolf\b|\bSmit\b|Elliot|Edward Lear|\bLear\b|Swainson|Gr[oö]nvold|Thorburn|Fuertes'),
         (4, r'Ibis \(|\bIbis\b|PZS|Proceedings of the Zoological Society|Novitates|Catalogue of the Birds|Biologia Centrali|[Mm]onograph|Temminck|Nouveau recueil|Planches|Levaillant|Naumann|Dresser|Shelley|Seebohm|Mathews|Buller|Orbigny|Voyage|Descourtilz|Spix|Des Murs|Reichenbach|Sharpe|Sclater|Salvin|Jardine|Selby|Vieillot|Audebert|Hume|Stray Feathers|Legge|Oates|Zoological Illustrations|Exotic|Rothschild|Schlegel|Finsch|Hartlaub|Cabanis|Journal f|Zoology of|Fauna|Transactions|Birds of')]
-POOR = re.compile(r'Brehm|Tierleben|Thierleben|Britannica|Collier|Encyclop|Meyers|Nordisk|Popular|Internet Archive Book Images|Illustrated London News|Dictionnaire|Home and School', re.I)
+POOR = re.compile(r'Brehm|Tierleben|Thierleben|Britannica|Collier|Encyclop|Meyers|Nordisk|Popular|Internet Archive Book Images|Illustrated London News|Dictionnaire|Home and School|Hardcastle|Banta|Bird-lore|Nature neighbors|Citizen bird|Coues|Rijksmuseum', re.I)
 PD = re.compile(r'public domain|no restrictions|^PD|CC0|PDM', re.I)
 
 def members(cat, kind):
@@ -98,15 +98,37 @@ def plate_score(f, sci):
     return s
 
 def look(img):
-    """(share of the border that looks like paper, how colourful the drawing is)"""
-    from PIL import Image
+    """What the picture is like: share of the border that is paper, share that is drawing, whether it is coloured
+    (a hue other than the paper's, or strong colour), and how much it looks like a page of text."""
     import numpy as np
-    a = np.asarray(img.convert('RGB').resize((160, 160))).astype(np.float32) / 255
-    mx = a.max(2); mn = a.min(2); sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-    paper = (mx > 0.62) & (sat < 0.36); b = 7
-    edge = np.concatenate([paper[:b].ravel(), paper[-b:].ravel(), paper[:, :b].ravel(), paper[:, -b:].ravel()])
-    ink = ~paper; colour = float(sat[ink].mean()) if ink.sum() > 200 else 0.0
-    return float(edge.mean()), colour, float(ink.mean())
+    a = np.asarray(img.convert('RGB').resize((200, 200))).astype(np.float32) / 255; r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx = a.max(2); mn = a.min(2); dl = mx - mn; sat = np.where(mx > 0, dl / np.maximum(mx, 1e-6), 0)
+    hue = np.where(mx == r, ((g - b) / np.maximum(dl, 1e-6)) % 6, np.where(mx == g, (b - r) / np.maximum(dl, 1e-6) + 2, (r - g) / np.maximum(dl, 1e-6) + 4)) * 60
+    paper = (mx > 0.62) & (sat < 0.36); ink = ~paper; m = 8
+    edge = np.concatenate([paper[:m].ravel(), paper[-m:].ravel(), paper[:, :m].ravel(), paper[:, -m:].ravel()])
+    off = 0.0
+    if ink.sum() > 300:
+        ps = float(np.median(sat[paper])) if paper.sum() > 100 else 0.0; ph = float(np.median(hue[paper])) if paper.sum() > 100 else 0.0
+        diff = np.abs(((hue - ph + 180) % 360) - 180); col = (sat > 0.2) & (mx > 0.18) & ((diff > 28) if ps > 0.05 else True); off = float(col[ink].mean())
+    vivid = float(((sat > 0.45) & (mx > 0.25)).mean()); pig = 0.0
+    if ink.sum() > 300 and paper.sum() > 100:     # pigment: mid-tones clearly more saturated than the paper (a brown bird on cream paper, not a black print)
+        pig = float(((ink & (mx > 0.22) & (mx < 0.7)) & (sat > float(np.median(sat[paper])) + 0.15)).sum() / ink.sum())
+    gray = np.asarray(img.convert('L').resize((300, max(60, round(300 * img.height / img.width))))).astype(np.float32) / 255
+    h, w = gray.shape; rows = (gray < 0.55)[:, int(w * 0.1):int(w * 0.9)].mean(1) > 0.035; texty = float(np.abs(np.diff(rows.astype(int))).sum()) / h * 100
+    return {'edge': float(edge.mean()), 'ink': float(ink.mean()), 'coloured': off >= 0.004 or vivid >= 0.01 or pig >= 0.15, 'rich': max(off, pig / 2), 'texty': texty}
+
+def trim(img):
+    """Cuts wide empty margins off a plate: the box of everything that differs from the paper, with a little room around it."""
+    import numpy as np
+    a = np.asarray(img.convert('RGB')).astype(np.int16); h, w = a.shape[:2]; m = max(3, round(min(w, h) * 0.035))
+    edge = np.concatenate([a[:m].reshape(-1, 3), a[-m:].reshape(-1, 3), a[:, :m].reshape(-1, 3), a[:, -m:].reshape(-1, 3)]); bg = np.median(edge, 0)
+    d = np.abs(a - bg).sum(2) > 75; d[:m] = d[-m:] = False; d[:, :m] = d[:, -m:] = False
+    ys, xs = np.where(d)
+    if len(xs) < 200: return img
+    x0, x1 = np.percentile(xs, [0.6, 99.4]); y0, y1 = np.percentile(ys, [0.6, 99.4]); pad = 0.07 * max(x1 - x0, y1 - y0)
+    x0, y0, x1, y1 = max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)
+    if (x1 - x0) * (y1 - y0) > 0.8 * w * h or min(x1 - x0, y1 - y0) < 0.25 * min(w, h): return img
+    return img.crop((round(x0), round(y0), round(x1), round(y1)))
 
 def get_image(url):
     from PIL import Image
@@ -154,17 +176,17 @@ def search_species(code, sci, alts, want_plate, want_photo):
             scored = sorted(((plate_score(f, nm), f) for f in cands), key=lambda x: -(x[0] if x[0] is not None else -99))
             scored = [(s, f) for s, f in scored if s is not None]
             seen = set(); kept = []
-            for s, f in scored[:5]:
-                if f['t'] in seen: continue
+            for s, f in scored[:4]:
+                if f['t'] in seen or len(kept) == 2: continue
                 seen.add(f['t']); im = get_image(f['thumb'])
                 if im is None or min(im.size) < 240: continue
-                edge, colour, ink = look(im)
-                if edge < 0.5 or ink < 0.02: continue          # not a drawing on paper, or an empty page
-                s2 = s + (1.5 if colour >= 0.16 else 0 if colour >= 0.09 else -2.5)
-                kept.append((s2, f, im, colour))
+                q = look(im)
+                # kept: a coloured drawing on paper. Left out: photos, empty pages, black-and-white prints and pages of text
+                if q['edge'] < 0.5 or q['ink'] < 0.012 or not q['coloured'] or q['texty'] > 7.5: continue
+                kept.append((s + min(1.0, q['rich'] * 4), f, trim(im), q['rich']))
             kept.sort(key=lambda x: -x[0])
             for k, (s2, f, im, colour) in enumerate(kept[:2]):
-                w, h = im.size; nh = 480; nw = round(w * nh / h)
+                w, h = im.size; nh = min(480, h); nw = round(w * nh / h)
                 if nw > 760: nw = 760; nh = round(h * nw / w)
                 im.resize((nw, nh), Image.LANCZOS).save(os.path.join(OUT, 'wq', f'{code}-{k}.jpg'), quality=82, optimize=True)
                 rec['plates'].append({'k': k, 'w': nw, 'h': nh, 't': f['t'], 'a': f['artist'], 'y': year_of(f), 'cr': f['credit'], 'cats': f['cats'][:6], 'sc': round(s2, 1), 'col': round(colour, 2)})
@@ -193,6 +215,11 @@ def save(index, note):
 def main():
     os.makedirs(os.path.join(OUT, 'wq'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cph'), exist_ok=True)
     ip = os.path.join(OUT, 'index.json'); index = json.load(open(ip)) if os.path.exists(ip) else {'done': {}, 'stats': {}}
+    if index.get('v') != 2:          # the rules for keeping a plate changed: start again
+        for d in ('wq', 'cph'):
+            for f in os.listdir(os.path.join(OUT, d)): os.remove(os.path.join(OUT, d, f))
+        index = {'v': 2, 'done': {}, 'stats': {}, 'runs': 0}
+    index['runs'] = index.get('runs', 0) + 1
     species = json.load(open(os.path.join(HERE, 'species.json')))
     todo = [s for s in species if s[0] not in index['done']]
     if LIMIT: todo = todo[:LIMIT]
@@ -213,6 +240,13 @@ def main():
     index['stats'] = {'searched': len(index['done']), 'with_plate': sum(1 for v in index['done'].values() if v.get('plates')), 'with_photo': sum(1 for v in index['done'].values() if v.get('photos'))}
     save(index, f'Plates: {len(index["done"])} species searched, {index["stats"]["with_plate"]} with a plate')
     print('finished this run:', index['stats'], flush=True)
+    left = sum(1 for s in species if s[0] not in index['done'])
+    if left and not LIMIT and n > 0 and index['runs'] < 8 and os.environ.get('GH_TOKEN'):
+        # not everything fitted in one run: start the next one (GitHub allows a job to start a workflow by hand this way)
+        req = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/plates.yml/dispatches", data=json.dumps({'ref': 'main'}).encode(),
+                                     headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'User-Agent': 'gouldian-plates'}, method='POST')
+        try: urllib.request.urlopen(req, timeout=30); print(left, 'species left: the next run has been started', flush=True)
+        except Exception as e: print('could not start the next run:', e, flush=True)
 
 if __name__ == '__main__':
     main()

@@ -9,6 +9,7 @@ on:
       - 'tools/plates/run.json'
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: plates
   cancel-in-progress: false
@@ -37,4 +38,6 @@ jobs:
           git -C out config user.name "Gouldian plate search"
           git -C out config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Search Wikimedia Commons
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python tools/plates/find_plates.py
