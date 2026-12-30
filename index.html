@@ -203,10 +203,12 @@ textarea{min-height:92px;resize:vertical}
 .pack{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
 .pack b{display:block} .pack span{font-size:13px;color:var(--muted)}
 #near-tools input{width:auto;flex:1;min-width:0}
+.logbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:20px;line-height:1;color:var(--accent);margin-left:8px}
+.logbtn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:15px}
 </style>
 
 <script>
-const BUILD = "20261230-003703";
+const BUILD = "20261230-005819";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -547,17 +549,17 @@ function mapCard(code) {
 
 /* Calls: several short MP3 clips are packed in one file; the clip's bytes are cut out and played with Web Audio. */
 function callBlock(code) {
-  const s = MEDIA && MEDIA.snd.m[code]; if (!s) return '';
+  const hit = callOf(code); if (!hit) return ''; const s = hit.s;
   const playing = callAudio && callAudio.code === code;
   return `<div class="row" style="align-items:center"><button class="btn" id="callbtn" data-act="playCall" data-c="${esc(code)}">${playing ? '■ Stop' : '▶ Play call'}</button><span class="note" style="margin:0;flex:1;min-width:120px">${esc(s[3])} · iNaturalist</span></div>
-  <p class="note">A ten-second clip. On an iPhone, sound plays only with silent mode off.</p>`;
+  <p class="note">A clip of up to ten seconds. On an iPhone, sound plays only with silent mode off.</p>`;
 }
 function stopCall(ended) {
   if (callAudio) { try { if (!ended) callAudio.src.stop(); } catch (e) { /* already stopped */ } callAudio = null; }
   const b = $('#callbtn'); if (b) { b.disabled = false; b.textContent = '▶ Play call'; }
 }
 async function playCall(code) {
-  const s = MEDIA && MEDIA.snd.m[code]; if (!s) return;
+  const hit = callOf(code); if (!hit) return; const s = hit.s, pk = hit.kind + s[0];
   if (callAudio) { const same = callAudio.code === code; stopCall(); if (same) return; }
   const label = txt => { const b = $('#callbtn'); if (b && b.dataset.c === code) { b.disabled = txt === 'Loading…'; b.textContent = txt; } };
   try {
@@ -565,8 +567,8 @@ async function playCall(code) {
     if (!callCtx) callCtx = new AC();
     if (callCtx.state === 'suspended') callCtx.resume();
     label('Loading…');
-    let buf = packCache.get(s[0]);
-    if (!buf) { buf = await fetch(mUrl('c', s[0] + '.bin')).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); packCache.clear(); packCache.set(s[0], buf); }
+    let buf = packCache.get(pk);
+    if (!buf) { buf = await fetch(mUrl(hit.kind, s[0] + '.bin')).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); packCache.clear(); packCache.set(pk, buf); }
     const audio = await new Promise((res, rej) => callCtx.decodeAudioData(buf.slice(s[1], s[1] + s[2]), res, rej));
     const src = callCtx.createBufferSource(); src.buffer = audio; src.connect(callCtx.destination);
     src.onended = () => { if (callAudio && callAudio.src === src) stopCall(true); };
@@ -583,8 +585,14 @@ async function loadWorldMedia() {
   catch (e) { wmState = 'failed'; }
 }
 function worldPhotoList(code) {
-  const p = WM && WM.p[code]; if (!p) return [];
-  return [{ label: 'Photo', credit: p[5], obs: 0, a: p[3] / p[4], css: spriteCss(`wp/${p[0]}.jpg`, WM.s[0], WM.s[1], p[1], p[2], p[3], p[4]) }];
+  let p = WM && WM.p[code]; if (!p) return [];
+  if (!Array.isArray(p[0])) p = [p];
+  return p.map(x => ({ label: 'Photo', credit: x[5], obs: 0, a: x[3] / x[4], css: spriteCss(`wp/${x[0]}.jpg`, WM.s[0], WM.s[1], x[1], x[2], x[3], x[4]) }));
+}
+/* a bird's call: the Australian set is in media.json (packs c/), the rest of the world in wmedia.json (packs wc/) */
+function callOf(code) {
+  const a = MEDIA && MEDIA.snd.m[code]; if (a) return { s: a, kind: 'c' };
+  const w = WM && WM.snd && WM.snd[code]; return w ? { s: w, kind: 'wc' } : null;
 }
 /* World sighting grid: 256 x 128 cells of 1.4 degrees, stored as "x0.y0.w.h." then runs of (level, two base-36 digits of length). */
 function worldMapCard(code) {
@@ -1076,7 +1084,8 @@ function sessionParts() {
   const s = activeSession(); if (!s || !$('#ss-list')) return;
   const have = new Set((s.sightings || []).map(g => g.c)), freq = new Map();
   for (const x of sessions()) if (x.end) for (const g of x.sightings || []) freq.set(g.c, (freq.get(g.c) || 0) + 1);
-  const quick = [...[...freq].sort((a, b) => b[1] - a[1]).map(x => x[0]), ...QUICK.map(codeOf).filter(c => c && (!s.region || s.region === 'OUT' || auBy.get(c).st.includes(s.region)))]
+  const here = near.res && (near.country || near.lat != null) ? near.res.sp.slice(0, 40).map(x => x[0]) : [];   /* the birds most recorded at the place chosen in Nearby */
+  const quick = [...here, ...[...freq].sort((a, b) => b[1] - a[1]).map(x => x[0]), ...(here.length ? [] : QUICK.map(codeOf)).filter(c => c && (!s.region || s.region === 'OUT' || auBy.get(c).st.includes(s.region)))]
     .filter((c, i, arr) => arr.indexOf(c) === i && !have.has(c)).slice(0, 10);
   $('#ss-quick').innerHTML = quick.map(c => `<button class="chip" data-act="logAdd" data-c="${esc(c)}">+ ${esc(bird(c).n)}</button>`).join('') || '<span class="note">Search above to add birds.</span>';
   const rows = [...(s.sightings || [])].sort((a, b) => b.t - a.t);
@@ -1116,7 +1125,7 @@ function ebirdCsv(s) {
   const d = new Date(s.start), date = pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + '/' + d.getFullYear(), time = pad(d.getHours()) + ':' + pad(d.getMinutes());
   const mins = Math.max(1, Math.round((s.end - s.start) / 60000)), miles = s.proto === 'Traveling' && s.km > 0 ? (s.km * 0.621371).toFixed(2) : '';
   return (s.sightings || []).map(g => { const b = bird(g.c), [genus, ...sp] = b.s.split(' ');
-    return [b.en, genus, sp.join(' '), g.n, '', s.place || 'Unnamed place', '', '', date, time, s.region && s.region !== 'OUT' ? s.region : '', s.region === 'OUT' ? (s.country || '').toUpperCase() : 'AU',
+    return [b.en, genus, sp.join(' '), g.n, '', s.place || 'Unnamed place', s.lat != null ? s.lat : '', s.lng != null ? s.lng : '', date, time, s.region && s.region !== 'OUT' ? s.region : '', s.region === 'OUT' ? (s.country || '').toUpperCase() : 'AU',
       s.proto || 'Incidental', 1, s.proto === 'Incidental' ? '' : mins, s.proto === 'Incidental' ? 'N' : 'Y', miles, '', s.notes || ''].map(csvCell).join(','); }).join('\r\n') + '\r\n';
 }
 async function saveFile(filename, text) {
@@ -1217,56 +1226,65 @@ function render() {
   if (r.name === 'guide') guideResults();
   if (r.name === 'identify') identResults();
   if (r.name === 'session') sessionParts();
-  if (r.name === 'near') { nearMount(); if (near.lat != null && near.status === 'idle') loadNear(); else nearPaint(); }
+  if (r.name === 'near') { nearMount(); if ((near.lat != null || near.country) && near.status === 'idle') loadNear(); else nearPaint(); }
   const tab = TABS.includes(r.name) ? r.name : r.name === 'list' ? 'lists' : r.name === 'trip' ? 'session' : ui.lastTab;
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#livedot').hidden = !activeSession();
   v.scrollTop = keep;
 }
 
-/* ---------- Nearby: choose a place on the map, list the birds recorded around it in a chosen month ----------
-   Counts come live from GBIF (api.gbif.org), whose bird records are mostly eBird checklists. Each answer is kept on the
-   device, so a place that was looked up once (or saved for all twelve months) still lists its birds with no signal. */
+/* ---------- Nearby: the birds recorded at a place in a chosen month ----------
+   The place is a point on the map with a distance around it (tapped, or the phone's own position, which can be followed as
+   you move), or a whole country picked from the list. Counts come live from GBIF (api.gbif.org), whose bird records are
+   mostly eBird checklists. Each answer is kept on the device, so a place that was looked up once (or saved for all twelve
+   months) still lists its birds with no signal. */
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NEAR_KEY = 'gouldian.near.v1', NEAR_KEEP = 120;
-const near = { lat: null, lng: null, month: new Date().getMonth() + 1, radius: 25, status: 'idle', err: '', res: null, old: false, seq: 0,
-  q: '', size: -1, cols: [], hideSeen: false, tools: false, locating: false, saving: 0 };
-let GBIF = null, COLS = null, nearExtras = null, nearCache = {};
-let nearMap = null, nearMapEl = null, nearPin = null, nearRing = null;
+const near = { lat: null, lng: null, country: '', month: new Date().getMonth() + 1, radius: 25, status: 'idle', err: '', res: null, old: false, seq: 0,
+  q: '', size: -1, cols: [], hideSeen: false, tools: false, limit: 400, locating: false, saving: 0, follow: false, watch: null, fix: null };
+let GBIF = null, GALT = null, COLS = null, COUNTRIES = null, nearExtras = null, nearCache = {};
+let nearMap = null, nearMapEl = null, nearPin = null, nearRing = null, nearBox = null;
 try { nearCache = JSON.parse(localStorage.getItem(NEAR_KEY) || '{}') || {}; } catch (e) { nearCache = {}; }
 
-/* gbif.json: GBIF species key -> eBird code (or codes); colours.json: code -> palette indexes, for birds without a written account */
+/* gbif.json: GBIF species key -> eBird code (or codes); colours.json: code -> palette indexes, for birds without a written account;
+   countries.json: [{ c: ISO code, n: name, r: continent, b: [west, south, east, north] }] */
 function loadNearExtras() {
   if (!nearExtras) nearExtras = Promise.all([
-    fetch('gbif.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { GBIF = j; }),
+    fetch('gbif.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { GBIF = j; GALT = {}; for (const v of Object.values(j)) if (Array.isArray(v)) GALT[v[0]] = v.slice(1); }),
     fetch('colours.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { COLS = j; }),
+    fetch('countries.json').then(r => r.ok ? r.json() : []).catch(() => []).then(j => { COUNTRIES = j; }),
   ]);
   return nearExtras;
 }
-const nearKey = (m = near.month) => `${near.lat.toFixed(2)},${near.lng.toFixed(2)},${near.radius},${m}`;
+const countryOf = c => (COUNTRIES || []).find(x => x.c === c);
+const nearHasPlace = () => !!near.country || near.lat != null;
+const nearKey = (m = near.month) => near.country ? `C:${near.country},${m}` : `${near.lat.toFixed(2)},${near.lng.toFixed(2)},${near.radius},${m}`;
+const nearWhere = () => near.country ? `in ${(countryOf(near.country) || { n: near.country }).n}` : `within ${near.radius} km`;
 function nearStore(key, res) {
   nearCache[key] = res;
   const keys = Object.keys(nearCache);
   if (keys.length > NEAR_KEEP) keys.sort((a, b) => nearCache[a].t - nearCache[b].t).slice(0, keys.length - NEAR_KEEP).forEach(k => delete nearCache[k]);
   try { localStorage.setItem(NEAR_KEY, JSON.stringify(nearCache)); } catch (e) { /* storage full: keep it in memory */ }
 }
+function nearSavePrefs() { prefs.near = { lat: near.lat == null ? null : +near.lat.toFixed(4), lng: near.lng == null ? null : +near.lng.toFixed(4), radius: near.radius, country: near.country }; lsSave(); }
 async function nearFetch(month) {
   await loadNearExtras();
-  const url = 'https://api.gbif.org/v1/occurrence/search?classKey=212&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=2500'
-    + `&month=${month}&year=2000,${new Date().getFullYear()}&geoDistance=${near.lat.toFixed(4)},${near.lng.toFixed(4)},${near.radius}km`;
+  const url = 'https://api.gbif.org/v1/occurrence/search?classKey=212&occurrenceStatus=PRESENT&limit=0&facet=speciesKey&facetLimit=3000'
+    + `&month=${month}&year=2000,${new Date().getFullYear()}`
+    + (near.country ? `&country=${near.country}` : `&geoDistance=${near.lat.toFixed(4)},${near.lng.toFixed(4)},${near.radius}km`);
   const j = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   const counts = (j.facets && j.facets[0] && j.facets[0].counts) || [], by = new Map(); let other = 0;
   for (const c of counts) {
     const hit = GBIF[c.name];
     if (!hit) { other += c.count; continue; }
-    const code = Array.isArray(hit) ? (hit.find(x => auBy.has(x)) || hit[0]) : hit;
+    const code = Array.isArray(hit) ? hit[0] : hit;   /* a few GBIF species cover two checklist species: the build puts the more widespread first */
     by.set(code, (by.get(code) || 0) + c.count);
   }
   return { t: Date.now(), total: j.count || 0, sp: [...by].sort((a, b) => b[1] - a[1]), other };
 }
 async function loadNear(force) {
-  if (near.lat == null) return;
-  const key = nearKey(), hit = nearCache[key], my = ++near.seq;
+  if (!nearHasPlace()) return;
+  const key = nearKey(), hit = nearCache[key], my = ++near.seq; near.limit = 400;
   if (hit && !force && Date.now() - hit.t < 45 * 864e5) { near.res = hit; near.old = false; near.status = 'ready'; return nearPaint(); }
   near.status = 'loading'; near.err = ''; nearPaint();
   try {
@@ -1281,12 +1299,33 @@ async function loadNear(force) {
   nearPaint();
 }
 function setNear(lat, lng, fit) {
-  near.lat = Math.max(-89.9, Math.min(89.9, lat)); near.lng = ((lng + 540) % 360) - 180;
-  prefs.near = { lat: +near.lat.toFixed(4), lng: +near.lng.toFixed(4), radius: near.radius }; lsSave();
-  nearDraw(fit !== false); loadNear();
+  near.country = ''; near.lat = Math.max(-89.9, Math.min(89.9, lat)); near.lng = ((lng + 540) % 360) - 180;
+  nearSavePrefs(); nearSync(); nearDraw(fit !== false); loadNear();
+}
+async function setCountry(code) {
+  await loadNearExtras();
+  near.country = countryOf(code) ? code : '';
+  nearSavePrefs(); nearSync(); nearDraw(true);
+  if (nearHasPlace()) loadNear(); else { near.res = null; near.status = 'idle'; nearPaint(); }
+}
+/* the controls that depend on point or country: kept in step without redrawing the whole view */
+function nearSync() {
+  const sel = $('#near-country'); if (sel) sel.value = near.country;
+  const r = $('#near-radius'); if (r) r.hidden = !!near.country;
+  const h = $('#near-title'); if (h) h.textContent = near.country ? 'Birds of ' + (countryOf(near.country) || { n: near.country }).n : 'Birds near you';
 }
 function nearDraw(fit) {
-  if (!nearMap || near.lat == null) return;
+  if (!nearMap) return;
+  if (nearBox) { nearBox.remove(); nearBox = null; }
+  const c = near.country && countryOf(near.country);
+  if (c) {
+    if (nearPin) { nearPin.remove(); nearRing.remove(); nearPin = nearRing = null; }
+    const b = [[c.b[1], c.b[0]], [c.b[3], c.b[2]]];
+    nearBox = L.rectangle(b, { color: '#1f5135', weight: 1.5, fillOpacity: 0.05, interactive: false }).addTo(nearMap);
+    if (fit) nearMap.fitBounds(b, { padding: [14, 14], maxZoom: 9 });
+    return;
+  }
+  if (near.lat == null) return;
   const at = [near.lat, near.lng];
   if (!nearPin) {
     nearRing = L.circle(at, { radius: near.radius * 1000, color: '#1f5135', weight: 1.5, fillColor: '#1f5135', fillOpacity: 0.08, interactive: false }).addTo(nearMap);
@@ -1296,9 +1335,11 @@ function nearDraw(fit) {
 }
 function nearMount() {
   const slot = $('#near-map'); if (!slot) return;
+  loadNearExtras().then(() => { const sel = $('#near-country'); if (sel && sel.options.length < 3) { sel.innerHTML = countryOptions(); sel.value = near.country; } nearSync(); nearDraw(false); });
+  if (near.follow && near.watch == null) nearFollow(true, true);
   if (!window.L) {
     if (document.readyState !== 'complete') addEventListener('load', nearMount, { once: true });
-    else slot.innerHTML = '<p class="note">The map did not load. Use your location instead.</p>';
+    else slot.innerHTML = '<p class="note">The map did not load. Use your location or pick a country instead.</p>';
     return;
   }
   if (nearMapEl) { slot.appendChild(nearMapEl); nearMap.invalidateSize(); return; }
@@ -1310,18 +1351,39 @@ function nearMount() {
   nearMap.createPane('land').style.zIndex = 150;   /* under the tile pane (200), so tiles cover it when they load */
   fetch('land.json').then(r => r.json()).then(g => L.geoJSON(g, { pane: 'land', interactive: false, style: { color: '#93a88d', weight: 0.6, fillColor: '#e6ecd9', fillOpacity: 1 } }).addTo(nearMap)).catch(() => {});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(nearMap);
-  nearMap.on('click', e => setNear(e.latlng.lat, e.latlng.lng, false));
+  nearMap.on('click', e => { if (near.follow) nearFollow(false); setNear(e.latlng.lat, e.latlng.lng, false); });
   nearDraw(true);
+}
+/* the phone's own position: once ("Use my location") or kept up to date as you move ("Follow me") */
+const kmBetween = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) * r / 2), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; };
+function nearFix(p, fit) {
+  near.locating = false; near.fix = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
+  /* while following, a new list is fetched only after moving a fair way, so walking about does not reload it */
+  if (near.country || near.lat == null || !near.follow || kmBetween(near.lat, near.lng, near.fix.lat, near.fix.lng) > Math.max(1.5, near.radius / 5)) setNear(near.fix.lat, near.fix.lng, fit);
+  else nearPaint();
+}
+function nearFail(e) {
+  near.locating = false;
+  if (near.follow && !(e && e.code === 1)) return nearPaint();   /* a passing glitch while following (no fix for a moment): keep watching */
+  if (near.follow) nearFollow(false, true);
+  nearPaint();
+  toast(e && e.code === 1 ? 'Location access was declined. Tap the map or pick a country instead.' : 'Your location could not be found. Tap the map or pick a country.');
 }
 function nearLocate() {
   if (!navigator.geolocation) return toast('This device does not share its location with the app. Tap the map instead.');
   near.locating = true; nearPaint();
-  navigator.geolocation.getCurrentPosition(p => { near.locating = false; setNear(p.coords.latitude, p.coords.longitude, true); },
-    e => { near.locating = false; nearPaint(); toast(e && e.code === 1 ? 'Location access was declined. Tap the map to choose a place instead.' : 'Your location could not be found. Tap the map to choose a place.'); },
-    { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+  navigator.geolocation.getCurrentPosition(p => nearFix(p, true), nearFail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+}
+function nearFollow(on, quiet) {
+  if (on && !navigator.geolocation) return toast('This device does not share its location with the app.');
+  near.follow = on; prefs.follow = on ? 1 : 0; lsSave();
+  if (near.watch != null) { navigator.geolocation.clearWatch(near.watch); near.watch = null; }
+  if (on) near.watch = navigator.geolocation.watchPosition(p => nearFix(p, true), nearFail, { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 });
+  const b = $('#near-follow'); if (b) b.setAttribute('aria-pressed', String(on));
+  if (!quiet) toast(on ? 'Following your location. The list updates as you move.' : 'No longer following your location.');
 }
 async function nearSaveAll() {
-  if (near.lat == null || near.saving) return;
+  if (!nearHasPlace() || near.saving) return;
   let ok = 0;
   for (let m = 1; m <= 12; m++) {
     near.saving = m; nearPaint();
@@ -1333,7 +1395,7 @@ async function nearSaveAll() {
   toast(ok === 12 ? 'All twelve months are saved on this phone for this place.' : `Saved ${ok} of 12 months. Try again when the connection is better.`);
 }
 
-/* what a bird looks like, for narrowing the list: written accounts where there are any, otherwise measured or estimated */
+/* what a bird looks like, for narrowing the list: written accounts where there are any, otherwise notes or an estimate */
 function birdCols(code) {
   const a = auBy.get(code); if (a && a.col && a.col.length) return a.col;
   const c = COLS && COLS[code]; if (!c) return null;
@@ -1364,45 +1426,65 @@ function nearRows() {
   return rows;
 }
 const freqWord = f => f >= 0.25 ? 'Common' : f >= 0.06 ? 'Regular' : f >= 0.012 ? 'Scarce' : 'Rare';
+function nearRow(r, logging, logged) {
+  const b = bird(r.c), n = logged.get(r.c);
+  const freq = `<span class="freq">${freqWord(r.f)}<span class="meter leaf"><i style="width:${Math.max(5, Math.round(r.w * 100))}%"></i></span></span>`;
+  const alt = GALT && GALT[r.c];   /* GBIF files some closely related species under one name: say so instead of guessing */
+  const sub = `<i class="sci">${esc(b.s)}</i>${seen(r.c) ? ' <span class="tag">Seen</span>' : ''}${alt ? `<br>Counted together with ${esc(alt.map(c => bird(c).n).join(', '))}` : ''}`;
+  if (!logging) return birdRow(r.c, freq, sub);
+  /* a session is running: each bird can be logged straight from the list */
+  return `<div class="item"><button class="rowmain" data-act="open" data-c="${esc(r.c)}">${icon(r.c, b.au && b.au.col)}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s">${sub}</span></span></button>
+    <span class="end">${freq}</span><button class="logbtn${n ? ' on' : ''}" data-act="logAdd" data-c="${esc(r.c)}" aria-label="Log ${esc(b.n)} in this session">${n ? n : '+'}</button></div>`;
+}
 function nearPaint() {
   const box = $('#near-list'); if (!box) return;
-  const n = near, cnt = $('#near-count'), loc = $('#near-loc'), sav = $('#near-save');
+  const n = near, cnt = $('#near-count'), loc = $('#near-loc'), sav = $('#near-save'), has = nearHasPlace();
   if (loc) { loc.disabled = n.locating; loc.textContent = n.locating ? 'Finding you…' : 'Use my location'; }
-  if (sav) { sav.hidden = n.lat == null; sav.disabled = !!n.saving; sav.textContent = n.saving ? `Saving ${MONTHS[n.saving - 1]}…` : 'Save all 12 months for offline'; }
+  if (sav) { sav.hidden = !has; sav.disabled = !!n.saving; sav.textContent = n.saving ? `Saving ${MONTHS[n.saving - 1]}…` : 'Save all 12 months for offline'; }
+  const fx = $('#near-fix'); if (fx) fx.textContent = n.fix && !n.country && n.lat != null && kmBetween(n.lat, n.lng, n.fix.lat, n.fix.lng) < 0.05 ? `Your position, to within about ${n.fix.acc < 1000 ? Math.max(10, Math.round(n.fix.acc / 10) * 10) + ' m' : Math.round(n.fix.acc / 1000) + ' km'}.` : '';
   const tools = $('#near-tools'); if (tools) tools.hidden = !(n.status === 'ready' && n.res && n.res.sp.length);
   if (cnt) cnt.textContent = '';
-  if (n.lat == null) { box.innerHTML = '<p class="empty">No place chosen yet.</p>'; return; }
-  const where = `within ${n.radius} km in ${MONTHS[n.month - 1]}`;
+  if (!has) { box.innerHTML = '<p class="empty">No place chosen yet.</p>'; return; }
+  const where = `${nearWhere()} in ${MONTHS[n.month - 1]}`;
   if (n.status === 'loading') { box.innerHTML = `<p class="empty">Looking up the birds recorded ${where}…</p>`; return; }
   if (n.status === 'error') { box.innerHTML = `<p class="empty">${esc(n.err)}</p><div class="row" style="justify-content:center"><button class="btn" data-act="nearRetry">Try again</button></div>`; return; }
   const res = n.res; if (!res) { box.innerHTML = ''; return; }
-  if (!res.sp.length) { box.innerHTML = `<p class="empty">No bird records ${where}. Try a wider distance or another month.</p>`; return; }
+  if (!res.sp.length) { box.innerHTML = `<p class="empty">No bird records ${where}. Try ${n.country ? 'another month' : 'a wider distance or another month'}.</p>`; return; }
   const rows = nearRows(), narrowed = n.q.trim() || n.size >= 0 || n.cols.length || n.hideSeen;
   if (cnt) cnt.textContent = narrowed ? `${rows.length} of ${res.sp.length} species` : `${res.sp.length} species`;
-  let html = `<p class="note">${res.total.toLocaleString()} records since 2000 ${where}${n.old ? `, as saved on ${fmtDate(res.t)} (no connection now)` : ''}.${n.size >= 0 || n.cols.length ? ' Best fit first.' : ' Most recorded first.'}</p>`;
+  const ses = activeSession(), logged = new Map(ses ? (ses.sightings || []).map(g => [g.c, g.n]) : []);
+  let html = `<p class="note">${res.total.toLocaleString()} records since 2000 ${where}${n.old ? `, as saved on ${fmtDate(res.t)} (no connection now)` : ''}.${n.size >= 0 || n.cols.length ? ' Best fit first.' : ' Most recorded first.'}${ses ? ' Your session is running: tap + to log a bird.' : ''}</p>`;
   if (!rows.length) html += '<p class="empty">None of the birds recorded here fit that. Loosen the size, colours or name.</p>';
   else {
-    const row = r => { const b = bird(r.c);
-      return birdRow(r.c, `<span class="freq">${freqWord(r.f)}<span class="meter leaf"><i style="width:${Math.max(5, Math.round(r.w * 100))}%"></i></span></span>`,
-        `<i class="sci">${esc(b.s)}</i>${seen(r.c) ? ' <span class="tag">Seen</span>' : ''}`); };
-    const fits = rows.filter(r => !r.nocol), rest = rows.filter(r => r.nocol).slice(0, 300);
-    if (fits.length) html += `<div class="list">${fits.slice(0, 500).map(row).join('')}</div>`;
-    if (rest.length) html += `<p class="grouphd">No colour notes yet: judged on ${n.size >= 0 ? 'size' : 'place and month'} only</p><div class="list">${rest.map(row).join('')}</div>`;
+    const fits = rows.filter(r => !r.nocol), rest = rows.filter(r => r.nocol);
+    if (fits.length) html += `<div class="list">${fits.slice(0, n.limit).map(r => nearRow(r, !!ses, logged)).join('')}</div>`;
+    if (fits.length > n.limit) html += `<div class="row" style="justify-content:center"><button class="btn" data-act="nearMore">Show more (${fits.length - n.limit} left)</button></div>`;
+    if (rest.length) html += `<p class="grouphd">No colour notes yet: judged on ${n.size >= 0 ? 'size' : 'place and month'} only</p><div class="list">${rest.slice(0, 300).map(r => nearRow(r, !!ses, logged)).join('')}</div>`;
   }
   html += `<p class="note">Counts are sighting records held by GBIF, mostly eBird checklists. Common to Rare compares each bird with the most recorded one here, so it reflects what people report, not a census.${res.other ? ` ${res.other.toLocaleString()} records here are of birds this checklist names differently and are left out.` : ''} Colour notes were written by Claude from general knowledge and cover the Australian accounts and the most reported birds elsewhere; outside the Australian accounts, size is estimated from weight. Use both as a rough sieve.</p>`;
   box.innerHTML = html;
 }
+function countryOptions() {
+  let html = '<option value="">A point on the map</option>', last = '';
+  for (const c of COUNTRIES || []) { if (c.r !== last) { html += (last ? '</optgroup>' : '') + `<optgroup label="${esc(c.r)}">`; last = c.r; } html += `<option value="${c.c}">${esc(c.n)}</option>`; }
+  return html + (last ? '</optgroup>' : '');
+}
 function viewNearby() {
-  const n = near;
+  const n = near, c = n.country && countryOf(n.country);
   return `<div class="wrap">
-  <div class="h"><h1>Birds near you</h1><span class="sub num" id="near-count"></span></div>
-  <p class="sub">Tap the map to choose a place, or use your location, and pick a month to see which birds are recorded there then.</p>
+  <div class="h"><h1 id="near-title">${c ? 'Birds of ' + esc(c.n) : 'Birds near you'}</h1><span class="sub num" id="near-count"></span></div>
+  <p class="sub">Tap the map, use your location or pick a country, then a month, to see which birds are recorded there then.</p>
   <div id="near-map"></div>
   <div class="row">
     <button class="btn" data-act="nearLocate" id="near-loc">Use my location</button>
+    <button class="chip" data-act="nearFollow" id="near-follow" aria-pressed="${n.follow}">Follow me</button>
+  </div>
+  <p class="note" id="near-fix" style="margin:0"></p>
+  <div class="row">
+    <select data-in="nearCountry" id="near-country" aria-label="Country" class="grow">${COUNTRIES ? countryOptions() : `<option value="">A point on the map</option>${n.country ? `<option value="${esc(n.country)}" selected>${esc(n.country)}</option>` : ''}`}</select>
     <select data-in="nearMonth" aria-label="Month" class="grow">${MONTHS.map((m, i) => opt(String(i + 1), m, String(n.month))).join('')}</select>
   </div>
-  <div class="chips" role="group" aria-label="Distance from the place">${[10, 25, 50, 100].map(r => `<button class="chip" data-act="nearRadius" data-r="${r}" aria-pressed="${n.radius === r}">${r} km</button>`).join('')}</div>
+  <div class="chips" id="near-radius" role="group" aria-label="Distance from the point" ${n.country ? 'hidden' : ''}>${[10, 25, 50, 100].map(r => `<button class="chip" data-act="nearRadius" data-r="${r}" aria-pressed="${n.radius === r}">${r} km</button>`).join('')}</div>
   <div id="near-tools" class="stack" hidden>
     <div class="row"><input type="search" class="grow" data-in="nearQ" value="${esc(n.q)}" placeholder="Find a name in this list" aria-label="Filter by name">
       <button class="chip" data-act="nearTools" aria-pressed="${n.tools}" aria-expanded="${n.tools}">Size and colour</button></div>
@@ -1456,7 +1538,7 @@ function restoreFrom(text) {
 
 /* offline downloads: files.json lists every picture, call and map file by pack */
 const packs = { list: null, have: null, state: {} };
-const PACKS = [['au', 'Australian birds', 'photos, Gould plates, calls and maps'], ['world', 'World birds', 'photos, old plates and maps'], ['icons', 'List icons', 'the small picture beside every name']];
+const PACKS = [['au', 'Australian birds', 'photos, Gould plates, calls and maps'], ['world', 'World birds', 'photos, old plates, calls and maps'], ['icons', 'List icons', 'the small picture beside every name']];
 async function packsLoad() {
   if (!packs.list) packs.list = await fetch('files.json').then(r => r.json()).catch(() => ({}));
   packs.have = new Set();
@@ -1523,6 +1605,8 @@ const ACT = {
   packStop(el) { const st = packs.state[el.dataset.p]; if (st) st.stop = true; },
   hintOff() { prefs.hintOff = 1; lsSave(); render(); },
   nearLocate() { nearLocate(); },
+  nearFollow() { nearFollow(!near.follow); },
+  nearMore() { near.limit += 400; nearPaint(); },
   nearRetry() { loadNear(true); },
   nearSaveAll() { nearSaveAll(); },
   nearRadius(el) { near.radius = +el.dataset.r; el.parentNode.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === el))); if (near.lat != null) setNear(near.lat, near.lng, true); },
@@ -1556,7 +1640,7 @@ const ACT = {
   tick(el) { const c = el.dataset.c; putDoc({ k: 'm', id: 'm_' + c, c, date: ymd(Date.now()), place: '' }); toast(bird(c).n + ' added to your life list.'); render(); },
   untick(el) { const d = store.docs.get('m_' + el.dataset.c); if (d) undoable(d, 'Tick removed.', render); },
   logHere(el) { logSighting(el.dataset.c, 1); render(); },
-  logAdd(el) { logSighting(el.dataset.c, 1); const q = $('#ss-q'); if (q && el.closest('#ss-sugg')) { q.value = ''; $('#ss-sugg').innerHTML = ''; q.focus(); } sessionParts(); },
+  logAdd(el) { logSighting(el.dataset.c, 1); if (ui.route.name === 'near') nearPaint(); const q = $('#ss-q'); if (q && el.closest('#ss-sugg')) { q.value = ''; $('#ss-sugg').innerHTML = ''; q.focus(); } sessionParts(); },
   logLess(el) { logSighting(el.dataset.c, -1); sessionParts(); },
   endSession() {
     const s = activeSession(); if (!s) return;
@@ -1581,6 +1665,7 @@ const ACT = {
 };
 const IN = {
   nearMonth(el) { near.month = +el.value; loadNear(); },
+  nearCountry(el) { setCountry(el.value); },
   nearQ(el) { near.q = el.value; nearPaint(); },
   restoreFile(el) { const f = el.files && el.files[0]; if (!f) return; f.text().then(restoreFrom, () => toast('That file could not be read.')); },
   guideQ(el) { ui.guide.q = el.value; guideResults(); },
@@ -1615,7 +1700,8 @@ const FORM = {
   startSession() {
     if (activeSession()) return render();
     const st = ui.start;
-    putDoc({ k: 's', id: uid('s'), place: st.place.trim().slice(0, 120), region: st.region, country: st.region === 'OUT' ? st.country.trim().toUpperCase().slice(0, 2) : '', proto: st.proto, start: Date.now(), end: null, notes: '', sightings: [] });
+    const fix = near.fix && Date.now() - near.fix.t < 30 * 60000 ? near.fix : null;   /* a recent GPS fix stamps the session, for the eBird export */
+    putDoc({ k: 's', id: uid('s'), lat: fix ? +fix.lat.toFixed(5) : null, lng: fix ? +fix.lng.toFixed(5) : null, place: st.place.trim().slice(0, 120), region: st.region, country: st.region === 'OUT' ? st.country.trim().toUpperCase().slice(0, 2) : '', proto: st.proto, start: Date.now(), end: null, notes: '', sightings: [] });
     if (STATES.includes(st.region)) { prefs.region = st.region; lsSave(); }
     ui.start.place = ''; render(); const q = $('#ss-q'); if (q) q.focus();
   },
@@ -1662,7 +1748,8 @@ function start(hot) {
   const h = hot && hot.ui;
   if (h) { Object.assign(ui.guide, h.guide || {}); Object.assign(ui.ident, h.ident || {}); Object.assign(ui.start, h.start || {}); }
   else if (STATES.includes(prefs.region)) { ui.ident.region = prefs.region; ui.start.region = prefs.region; }
-  if (prefs.near && typeof prefs.near.lat === 'number') { near.lat = prefs.near.lat; near.lng = prefs.near.lng; near.radius = [10, 25, 50, 100].includes(prefs.near.radius) ? prefs.near.radius : 25; }
+  if (prefs.near) { if (typeof prefs.near.lat === 'number') { near.lat = prefs.near.lat; near.lng = prefs.near.lng; } near.radius = [10, 25, 50, 100].includes(prefs.near.radius) ? prefs.near.radius : 25; near.country = typeof prefs.near.country === 'string' ? prefs.near.country : ''; }
+  near.follow = !!prefs.follow;
   ui.route = parseHash(location.hash);
   syncLabel(); loadData(); connectAccount(); loadCaps();
 }
