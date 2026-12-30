@@ -33,18 +33,14 @@ def search(q):
     b = get(u); return (json.loads(b).get('response', {}).get('docs', []) if b else [])
 
 def pages_text(item, files):
-    """the words on each page, in page order: [(leaf number, text)]"""
+    """the words on each page, in the order the pages are shown: [(position, text)]. Position k is the page the reader calls n<k>."""
     names = {f['name'] for f in files}
-    if item + '_hocr_searchtext.txt.gz' in names:
-        b = get(f'https://archive.org/download/{item}/{item}_hocr_searchtext.txt.gz', timeout=300)
-        if b:
-            lines = gzip.decompress(b).decode('utf-8', 'replace').split('\n'); return [(i, t) for i, t in enumerate(lines)], 'searchtext'
     if item + '_djvu.xml' in names:
-        b = get(f'https://archive.org/download/{item}/{item}_djvu.xml', timeout=600)
+        b = get(f'https://archive.org/download/{item}/{item}_djvu.xml', timeout=900)
         if b:
             out = []
             for i, ob in enumerate(b.decode('utf-8', 'replace').split('<OBJECT')[1:]):
-                m = re.search(r'_(\d{4})\.djvu', ob); out.append((int(m.group(1)) if m else i, ' '.join(re.findall(r'<WORD[^>]*>([^<]*)</WORD>', ob))))
+                out.append((i, ' '.join(w for w in re.findall(r'<WORD[^>]*>([^<]*)</WORD>', ob))))
             return out, 'djvu.xml'
     return [], 'none'
 
@@ -71,7 +67,7 @@ def save(index, msg):
 
 def main():
     ip = os.path.join(OUT, 'index.json'); index = json.load(open(ip)) if os.path.exists(ip) else {'items': {}, 'plates': {}}
-    probe = CFG.get('mode') == 'probe'
+    probe = CFG.get('mode') in ('probe', 'list')
     for wk in CFG['works']:
         tag = wk['tag']; brit = bool(wk.get('british')); items = list(wk.get('items', []))
         for q in wk.get('search', []):
@@ -90,6 +86,9 @@ def main():
             words = [(leaf, len(t.split()), t) for leaf, t in pages]
             cand = [i for i, (leaf, n, t) in enumerate(words) if 1 <= n <= wk.get('max_words', 45)]
             note(f'    pages with only a few words (possible plates): {len(cand)}')
+            if CFG.get('mode') == 'list':
+                for i, (leaf, n, t) in enumerate(words[:CFG.get('list', 90)]): note(f'      n{leaf} {n:4d} | ' + re.sub(r'\s+', ' ', t[:110]))
+                index['items'][item] = {'tag': tag, 'pages': len(pages)}; continue
             if probe:
                 for i in cand[:14]: note('      leaf', words[i][0], '|', words[i][2][:90].replace('\n', ' '), '|| next:', (words[i + 1][2][:70] if i + 1 < len(words) else '').replace('\n', ' '))
             state = {}; kept = un = 0; limit = 6 if probe else 10000

@@ -1,7 +1,10 @@
-{"mode": "probe", "works": [
- {"tag": "gb", "name": "Gould, The Birds of Great Britain", "british": true, "items": ["birdsgreatbrita1goul"], "search": ["identifier:birdsgreatbrita*"], "take_search": "^birdsgreatbrita\\dgoul$"},
- {"tag": "gr", "name": "Gould, Ramphastidae", "search": ["title:(Ramphastidae) AND creator:(Gould)"]},
- {"tag": "go", "name": "Gould, Trogonidae", "search": ["title:(Trogonidae) AND creator:(Gould)"]},
- {"tag": "gp", "name": "Gould, Odontophorinae", "search": ["title:(Odontophorinae) AND creator:(Gould)"]},
- {"tag": "mo", "name": "Morris, A History of British Birds", "british": true, "items": ["historyofbritish01morr"], "search": ["identifier:historyofbritish*morr"], "max_words": 12}
+{"mode": "list", "list": 70, "works": [
+ {"tag": "gb", "name": "Gould, The Birds of Great Britain", "british": true, "items": ["birdsgreatbrita1goul", "birdsgreatbrita2goul"]},
+ {"tag": "gr", "name": "Gould, Ramphastidae", "items": ["monographrampha00goula", "monographrampha00goul"]},
+ {"tag": "go", "name": "Gould, Trogonidae", "items": ["monographtrogon1goula", "monographtrogon00goul"]},
+ {"tag": "gp", "name": "Gould, Odontophorinae", "items": ["monographodonto00goul"]},
+ {"tag": "mo", "name": "Morris, A History of British Birds", "british": true, "items": ["historyofbritish01morr"], "max_words": 12},
+ {"tag": "ga", "name": "Gould, The Birds of Australia", "search": ["title:(birds of Australia) AND creator:(Gould)"]},
+ {"tag": "ge", "name": "Gould, The Birds of Europe", "search": ["title:(birds of Europe) AND creator:(Gould)"]},
+ {"tag": "bu", "name": "Buffon, Planches enluminees", "search": ["title:(planches enluminees)", "identifier:planchesenlumin*"]}
 ]}
