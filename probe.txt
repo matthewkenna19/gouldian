@@ -8,3 +8,4 @@
   monographtrogon3goul | pt.3 (1875) | pages 48 | text 23 | plates 12 | blank 1 | other 9
   monographtrogon4goul | pt.4 (1875) | pages 60 | text 36 | plates 11 | blank 0 | other 10
   monographtrogon00goul | None | pages 174 | text 45 | plates 37 | blank 88 | other 0
+  monographodonto00goul | None | pages 164 | text 60 | plates 32 | blank 66 | other 2
