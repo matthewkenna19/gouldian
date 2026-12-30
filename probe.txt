@@ -172,3 +172,4 @@ Gould, Trochilidae | search 'title:(Trochilidae) AND creator:(Gould)': 13 found
     monographTrochi4Goul | A monograph of the Trochilidæ, or family of humming-birds | v.4 | 1849
   monographTrochi1Goul | v.1 | pages 314 | text 160 | plates 41 | blank 108 | other 1
   monographTrochi2Goul | v.2 | pages 320 | text 85 | plates 77 | blank 152 | other 3
+  monographTrochi3Goul | v.3 | pages 362 | text 108 | plates 95 | blank 143 | other 14
