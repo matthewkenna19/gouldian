@@ -216,12 +216,14 @@ textarea{min-height:92px;resize:vertical}
 .ntile .spr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:var(--a);background-color:transparent}
 .ntile.paper .spr{width:min(100cqw,calc(100cqh * var(--a)))}
 .ntile.photo .spr{width:max(100cqw,calc(100cqh * var(--a)))}
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bar);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);font-weight:600}
+.updbar .btn{background:#fff;color:var(--bar);border-color:#fff}
 .logbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:20px;line-height:1;color:var(--accent);margin-left:8px}
 .logbtn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:15px}
 </style>
 
 <script>
-const BUILD = "20261230-051048";
+const BUILD = "20261230-062740";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -483,7 +485,7 @@ const MG = {};
 function spriteCss(url, SW, SH, x, y, w, h) {
   const m = /^([a-z]+)\/(\d+)\.jpg$/.exec(url), g = m && MG[m[1]], e = g && g.m[m[2]];
   if (e) { url = `${m[1]}/${g.p || 'm'}${e[0]}.jpg`; [SW, SH] = g.f[e[0]]; y += e[1]; }
-  const kind = url.slice(0, url.indexOf('/')); if (VER[kind]) url += '?v=' + VER[kind];
+  const kind = url.slice(0, url.indexOf('/')); if (VER[kind] && !url.includes('?')) url += '?v=' + VER[kind];
   url = mBase(kind) + url;
   return `background-image:url(${url});background-size:${(SW / w * 100).toFixed(2)}% ${(SH / h * 100).toFixed(2)}%;background-position:${SW > w ? (x / (SW - w) * 100).toFixed(3) : 0}% ${SH > h ? (y / (SH - h) * 100).toFixed(3) : 0}%`;
 }
@@ -494,20 +496,12 @@ function thumbCss(code) {
   const t = TH && TH[code]; if (t === undefined || t === null) return '';
   return sheetCss(Math.floor(t / 400) + '.jpg', t % 400);
 }
-/* Where the main icon is cut from a plate, a second icon cut from a photo sits in the sheets t/pN.jpg (THP), so a row can show both. */
-function photoIconCss(code) {
-  const t = THP && THP[code]; if (t === undefined || t === null) return '';
-  return sheetCss('p' + Math.floor(t / 400) + '.jpg', t % 400);
-}
+
 function icon(code, cols) {
   const t = thumbCss(code);
   return t ? `<span class="swatch thumb" style="${t}"></span>` : cols ? `<span class="swatch" style="${swatchStyle(cols)}"></span>` : '<span class="swatch plainsw"></span>';
 }
-/* plate and photo side by side where the bird has both */
-function icons(code, cols) {
-  const p = photoIconCss(code);
-  return p ? `<span class="pair">${icon(code, cols)}<span class="swatch thumb" style="${p}"></span></span>` : icon(code, cols);
-}
+
 
 const PH_LABEL = { any: 'Photo', male: 'Male', female: 'Female', juvenile: 'Juvenile' };
 function photoList(code) {
@@ -630,13 +624,13 @@ function worldPhotoList(code) {
   const out = []; if (!WM) return out;
   let p = WM.p[code];
   if (p && WM.pv === 2) {   /* one file per photo: wp/<code>-<n>.jpg, WM.ph px tall; then male, female and juvenile from wx/ */
-    p.forEach((x, i) => out.push({ label: 'Photo', credit: x[1], src: x[2] ? 'Wikimedia Commons' : '', obs: 0, a: x[0] / WM.ph, css: spriteCss(`wp/${code}-${i}.jpg`, x[0], WM.ph, 0, 0, x[0], WM.ph) }));
+    p.forEach((x, i) => out.push({ label: 'Photo', credit: x[1], src: x[2] ? 'Wikimedia Commons' : '', obs: 0, a: x[0] / WM.ph, css: spriteCss(fileKey('wp', code, i), x[0], WM.ph, 0, 0, x[0], WM.ph) }));
   } else if (p) {
     if (!Array.isArray(p[0])) p = [p];
     p.forEach(x => out.push({ label: 'Photo', credit: x[5], obs: 0, a: x[3] / x[4], css: spriteCss(`wp/${x[0]}.jpg`, WM.s[0], WM.s[1], x[1], x[2], x[3], x[4]) }));
   }
   const x = WM.x && WM.x[code];
-  if (x) for (const [k, label] of [['m', 'Male'], ['f', 'Female'], ['j', 'Juvenile']]) if (x[k]) out.push({ label, credit: x[k][1], obs: x[k][2], a: x[k][0] / 288, css: spriteCss(`wx/${code}-${k}.jpg`, x[k][0], 288, 0, 0, x[k][0], 288) });
+  if (x) for (const [k, label] of [['m', 'Male'], ['f', 'Female'], ['j', 'Juvenile']]) if (x[k]) out.push({ label, credit: x[k][1], obs: x[k][2], a: x[k][0] / 288, css: spriteCss(fileKey('wx', code, k), x[k][0], 288, 0, 0, x[k][0], 288) });
   return out;
 }
 /* a bird's call: the Australian set is in media.json (six clips to a pack in c/), the rest of the world in wmedia.json (one file each in wc/) */
@@ -644,7 +638,18 @@ function callOf(code) {
   const a = MEDIA && MEDIA.snd.m[code];
   if (a) return { credit: a[3], key: 'c' + a[0], url: mUrl('c', a[0] + '.bin'), cut: b => b.slice(a[1], a[1] + a[2]) };
   const w = WM && WM.snd && WM.snd[code];
-  return w ? { credit: w[0], xc: w[2] === 'xc' ? w[1] : 0, key: 'wc' + code, url: mUrl('wc', code + '.mp3'), cut: b => b.slice(0) } : null;
+  return w ? { credit: w[0], xc: w[2] === 'xc' ? w[1] : 0, key: 'wc' + code, url: mPath(fileKey('wc', code)), cut: b => b.slice(0) } : null;
+}
+/* World photos, calls, labelled photos and found plates are one file each, and each carries its own version in its address
+   (taken from what the index says about it). So when one is added or replaced, the others kept on the phone stay good. */
+const tok = s => { s = String(s); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+function fileKey(kind, code, i) {
+  if (!WM) return null;
+  if (kind === 'wp') { const p = WM.p[code] && WM.p[code][i]; return p ? `wp/${code}-${i}.jpg?v=${tok(p[0] + p[1])}` : null; }
+  if (kind === 'wc') { const s = WM.snd && WM.snd[code]; return s ? `wc/${code}.mp3?v=${s[1] || tok(s[0])}` : null; }
+  if (kind === 'wx') { const x = WM.x && WM.x[code] && WM.x[code][i]; return x ? `wx/${code}-${i}.jpg?v=${x[2] || tok(x[0] + x[1])}` : null; }
+  if (kind === 'wq') { const q = WM.q && WM.q[code] && WM.q[code][i]; return q ? `wq/${code}-${i}.jpg?v=${tok(q[3] + q[0])}` : null; }
+  return null;
 }
 /* World sighting grid: 256 x 128 cells of 1.4 degrees, stored as "x0.y0.w.h." then runs of (level, two base-36 digits of length). */
 function worldMapCard(code) {
@@ -687,8 +692,8 @@ function commonsPlateList(code) {
 /* Plates found by the search of Wikimedia Commons (tools/plates): one file each, wq/<code>-<n>.jpg; WM.q[code] = [[width, height, caption, file title], ...] */
 function foundPlateList(code) {
   const ps = WM && WM.q && WM.q[code]; if (!ps) return [];
-  return ps.map((p, i) => ({ a: p[0] / p[1], cap: p[2] || 'Old plate', title: p[3] || '', css: spriteCss(`wq/${code}-${i}.jpg`, p[0], p[1], 0, 0, p[0], p[1]),
-    focus: p[4] ? { a: p[4][2] / p[4][3], css: spriteCss(`wq/${code}-${i}.jpg`, p[0], p[1], p[4][0], p[4][1], p[4][2], p[4][3]) } : null }));   /* p[4]: the part of the plate around the bird, for small tiles */
+  return ps.map((p, i) => ({ a: p[0] / p[1], cap: p[2] || 'Old plate', title: p[3] || '', css: spriteCss(fileKey('wq', code, i), p[0], p[1], 0, 0, p[0], p[1]),
+    focus: p[4] ? { a: p[4][2] / p[4][3], css: spriteCss(fileKey('wq', code, i), p[0], p[1], p[4][0], p[4][1], p[4][2], p[4][3]) } : null }));   /* p[4]: the part of the plate around the bird, for small tiles */
 }
 /* the first plate and the first photo of a bird, for the cards in the location list */
 function birdTiles(code) {
@@ -893,7 +898,7 @@ const stateOptions = (cur, first) => opt('', first, cur) + STATES.map(s => opt(s
 const marksOf = code => (seen(code) ? '<span class="tag">Seen</span>' : '') + (onAnyList(code) ? '<span class="tag gold" title="On a wish list">Wish</span>' : '');
 function birdRow(code, endHtml = '', subOverride) {
   const b = bird(code), a = b.au;
-  const sw = icons(code, a && a.col);
+  const sw = icon(code, a && a.col);
   const sub = subOverride !== undefined ? subOverride : `<i class="sci">${esc(b.s)}</i>${a ? ' · ' + esc(GROUPS[a.g]) : b.f ? ' · ' + esc(b.f) : ''}`;
   const marks = marksOf(code);
   return `<button class="item" data-act="open" data-c="${esc(code)}">${sw}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s">${sub}</span></span><span class="end">${endHtml || marks}</span></button>`;
@@ -1520,7 +1525,7 @@ function nearRow(r, logging, logged, card) {
   const alt = GALT && GALT[r.c];   /* GBIF files some closely related species under one name: say so instead of guessing */
   const sub = `<i class="sci">${esc(b.s)}</i>${seen(r.c) ? ' <span class="tag">Seen</span>' : ''}${alt ? `<br>Counted together with ${esc(alt.map(c => bird(c).n).join(', '))}` : ''}`;
   const freq = `<span class="freq"><span class="meter leaf"><i style="width:${Math.max(5, Math.round(r.w * 100))}%"></i></span>${freqWord(r.f)}</span>`;
-  const row = `<div class="item"><button class="rowmain" data-act="open" data-c="${esc(r.c)}">${card ? '' : icons(r.c, b.au && b.au.col)}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s">${sub}</span>${freq}</span></button>
+  const row = `<div class="item"><button class="rowmain" data-act="open" data-c="${esc(r.c)}">${card ? '' : icon(r.c, b.au && b.au.col)}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s">${sub}</span>${freq}</span></button>
     ${callMini(r.c, b.n)}${logging ? `<button class="logbtn${n ? ' on' : ''}" data-act="logAdd" data-c="${esc(r.c)}" aria-label="Log ${esc(b.n)} in this session">${n ? n : '+'}</button>` : ''}</div>`;
   if (!card) return row;
   const t = birdTiles(r.c), tile = (x, cls) => `<span class="ntile ${cls}"><span class="spr" data-bg="${esc(x.css)}" style="--a:${x.a.toFixed(4)}"></span></span>`;
@@ -1640,9 +1645,12 @@ async function packsLoad() {
   if (wmState === 'idle') loadWorldMedia();
   for (let i = 0; i < 100 && wmState === 'loading'; i++) await new Promise(r => setTimeout(r, 100));
   packs.have = new Set();
+  /* Kept copies that are out of date are dropped: sheets by the version of their kind, single files by their own version. */
+  const single = new Set(['wp', 'wc', 'wx', 'wq']), L = packs.list || {};
+  const valid = WM && L.w ? new Set(worldFiles(Object.keys(L.w).concat(Object.keys(L.q || {}))).map(f => f[0])) : null;
   try { const c = await caches.open(MEDIA_CACHE); for (const req of await c.keys()) {
       const u = new URL(req.url), path = u.pathname.split('/').slice(-2).join('/') + u.search, kind = path.split('/')[0];
-      if (VER[kind] && u.search !== '?v=' + VER[kind]) c.delete(req); else packs.have.add(path);   /* drop copies from an older build */
+      if (single.has(kind) ? (valid && !valid.has(path)) : (VER[kind] && u.search !== '?v=' + VER[kind])) c.delete(req); else packs.have.add(path);
     } } catch (e) { /* no cache storage */ }
 }
 /* The files of a pack, as [name, bytes]. A name is "kind/file?v=version"; mPath() puts the site's address in front when fetching. */
@@ -1659,12 +1667,12 @@ function worldFiles(codes, mapCodes) {
   const L = packs.list || {}, v = k => VER[k] ? '?v=' + VER[k] : '', out = [], sheets = new Set(), chunks = new Set(), seenC = new Set();
   for (const c of codes) {
     if (seenC.has(c)) continue; seenC.add(c);
-    const z = L.w && L.w[c];
+    const z = L.w && L.w[c], add = (name, bytes) => { if (name && bytes) out.push([name, bytes]); };
     if (z) {
-      if (z[0]) out.push([`wp/${c}-0.jpg${v('wp')}`, z[0]]); if (z[1]) out.push([`wp/${c}-1.jpg${v('wp')}`, z[1]]); if (z[2]) out.push([`wc/${c}.mp3${v('wc')}`, z[2]]);
-      ['m', 'f', 'j'].forEach((k, i) => { if (z[3 + i]) out.push([`wx/${c}-${k}.jpg${v('wx')}`, z[3 + i]]); });
+      add(fileKey('wp', c, 0), z[0]); add(fileKey('wp', c, 1), z[1]); add(fileKey('wc', c), z[2]);
+      ['m', 'f', 'j'].forEach((k, i) => add(fileKey('wx', c, k), z[3 + i]));
     }
-    ((L.q && L.q[c]) || []).forEach((b, i) => { if (b) out.push([`wq/${c}-${i}.jpg${v('wq')}`, b]); });
+    ((L.q && L.q[c]) || []).forEach((b, i) => add(fileKey('wq', c, i), b));
     ((WM.l && WM.l[c]) || []).forEach(p => sheets.add(p[0]));
   }
   for (const c of mapCodes || codes) { const i = worldBy.get(c); if (i !== undefined) chunks.add(Math.floor(i / 700)); }
@@ -1684,8 +1692,8 @@ function placeFiles() {
   const L = packs.list || {}, codes = placeCodes(); if (!codes.length || !L.au || !MEDIA || !WM) return [];
   const size = new Map([...(L.au || []), ...(L.icons || [])]), out = [], add = name => { const b = size.get(name); if (b) { out.push([name, b]); size.delete(name); } }, v = k => VER[k] ? '?v=' + VER[k] : '';
   for (const c of codes) {
-    const t = TH && TH[c], tp = THP && THP[c];
-    if (t != null) add(`t/${Math.floor(t / 400)}.jpg${v('t')}`); if (tp != null) add(`t/p${Math.floor(tp / 400)}.jpg${v('t')}`);
+    const t = TH && TH[c];
+    if (t != null) add(`t/${Math.floor(t / 400)}.jpg${v('t')}`);
     const ph = MEDIA.ph.m[c], snd = MEDIA.snd.m[c];
     if (ph) add(`ph/${ph[0]}.jpg${v('ph')}`); if (snd) add(`c/${snd[0]}.bin${v('c')}`);
     for (const p of MEDIA.cp.m[c] || []) add(`cp/${p[0]}.jpg${v('cp')}`);
@@ -1747,7 +1755,24 @@ function settingsHtml() {
 function settingsPaint() { const box = $('#packs'); if (box && packs.have) box.innerHTML = packRows(); }
 function openSettings() { openSheet(settingsHtml()); packsLoad().then(settingsPaint); }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+/* Updates. A newer build is fetched in the background whenever the app starts or is returned to. When it has taken over,
+   the app reloads by itself if it has only just opened and nothing has been touched; otherwise it offers a Reload button. */
+let appTouched = false; const appStart = Date.now();
+addEventListener('pointerdown', () => { appTouched = true; }, { capture: true, passive: true }); addEventListener('keydown', () => { appTouched = true; }, true);
+function updateReady() {
+  if (!appTouched && Date.now() - appStart < 8000 && !activeSession()) { location.reload(); return; }
+  if ($('#updbar')) return;
+  const bar = document.createElement('div'); bar.id = 'updbar'; bar.className = 'updbar'; bar.setAttribute('role', 'status');
+  bar.innerHTML = '<span>A newer version of Gouldian is ready.</span><button class="btn small" data-act="reloadApp">Reload</button>';
+  document.body.appendChild(bar);
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => {
+  const had = !!navigator.serviceWorker.controller;      /* false on the very first visit: nothing to update from */
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) updateReady(); });
+});
 
 /* ---------- actions (clicks), inputs and forms ---------- */
 const slug = s => (s || 'session').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'session';
@@ -1760,6 +1785,7 @@ const ACT = {
   packGet(el) { packGet(el.dataset.p); settingsPaint(); },
   packStop(el) { const st = packs.state[el.dataset.p]; if (st) st.stop = true; },
   hintOff() { prefs.hintOff = 1; lsSave(); render(); },
+  reloadApp() { location.reload(); },
   nearLocate() { nearLocate(); },
   nearFollow() { nearFollow(!near.follow); },
   nearMore() { if (near.view === 'cards') near.cardLimit = (near.cardLimit || 60) + 60; else near.limit += 400; nearPaint(); },
@@ -1888,7 +1914,7 @@ async function loadData() {
   catch (e) { view().innerHTML = '<div class="wrap"><p class="empty">The field guide data did not load. Reload the page to try again.</p></div>'; return; }
   for (const b of AU) auBy.set(b.c, b);
   render();
-  fetch('thumbs.json').then(r => r.json()).then(j => { TH = j.m; THP = j.p || {}; VER.t = j.v; if (!typing()) render(); else if (ui.route.name === 'guide') guideResults(); }).catch(() => {});
+  fetch('thumbs.json').then(r => r.json()).then(j => { TH = j.m; VER.t = j.v; if (!typing()) render(); else if (ui.route.name === 'guide') guideResults(); }).catch(() => {});
   try {
     const w = await fetch('world.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     WORLD = w; W_LC = w.map(x => (x[1] + ' ' + x[2]).toLowerCase()); w.forEach((x, i) => worldBy.set(x[0], i)); worldState = 'ready';
