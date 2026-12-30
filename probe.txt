@@ -139,3 +139,4 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   ibis1877brit | 1877-1894 | pages 488 | text 4 | plates 0 | blank 478 | other 2
   ibis18brit | 1, ser. 8, 1901 | pages 874 | text 718 | plates 20 | blank 100 | other 32
   ibis21brit | 2, 1860 | pages 508 | text 449 | plates 15 | blank 39 | other 1
+  ibis24brit | 2, ser. 4, 1878 | pages 578 | text 517 | plates 12 | blank 37 | other 8
