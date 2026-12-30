@@ -105,3 +105,10 @@ Gould, The Birds of Australia | search 'identifier:birdsAustralia*': 30 found
   birdsAustraliav5Goul | v.5 (1848) | pages 384 | text 100 | plates 92 | blank 186 | other 2
   birdsAustraliav6Goul | v.6 (1848) | pages 344 | text 86 | plates 86 | blank 165 | other 4
   birdsAustraliav7Goul | v.7 (1848) | pages 356 | text 88 | plates 83 | blank 174 | other 7
+Gould, The Birds of New Guinea | search 'identifier:birdsnewguineaa*': 5 found
+    birdsnewguineaa2goul | The birds of New Guinea and the adjacent Papuan islands : in | v.2 (1875-1888) | 1875
+    birdsnewguineaa1goul | The birds of New Guinea and the adjacent Papuan islands : in | v.1 (1875-1888) | 1875
+    birdsnewguineaa3goul | The birds of New Guinea and the adjacent Papuan islands : in | v.3 (1875-1888) | 1875
+    birdsnewguineaa5goul | The birds of New Guinea and the adjacent Papuan islands : in | v.5 (1875-1888) | 1875
+    birdsnewguineaa4goul | The birds of New Guinea and the adjacent Papuan islands : in | v.4 (1875-1888) | 1875
+  birdsnewguineaa1goul | v.1 (1875-1888) | pages 242 | text 71 | plates 56 | blank 109 | other 2
