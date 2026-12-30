@@ -148,3 +148,5 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   ibis34brit | 4, ser. 3, 1879 | pages 580 | text 502 | plates 12 | blank 42 | other 20
   ibis35brit | 3, ser. 5, 1885 | pages 556 | text 448 | plates 13 | blank 78 | other 13
   ibis39brit | 3, ser. 9, 1909 | pages 828 | text 721 | plates 9 | blank 86 | other 8
+  ibis41868brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis43brit | 4, ser. 3, 1874 | pages 556 | text 485 | plates 14 | blank 30 | other 23
