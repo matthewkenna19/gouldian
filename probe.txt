@@ -116,3 +116,30 @@ Gould, The Birds of New Guinea | search 'identifier:birdsnewguineaa*': 5 found
   birdsnewguineaa3goul | v.3 (1875-1888) | pages 304 | text 84 | plates 72 | blank 142 | other 2
   birdsnewguineaa4goul | v.4 (1875-1888) | pages 252 | text 68 | plates 59 | blank 119 | other 2
   birdsnewguineaa5goul | v.5 (1875-1888) | pages 316 | text 92 | plates 75 | blank 144 | other 2
+Gould, The Birds of Asia | search 'identifier:BirdsAsia*': 7 found
+    BirdsAsiaJohnGoIIGoul | Birds of Asia / by John Gould | v.2 (1850-1883) | 1850
+    BirdsAsiaJohnGoVGoul | Birds of Asia / by John Gould | v.5 (1850-1883) | 1850
+    BirdsAsiaJohnGoIVGoul | Birds of Asia / by John Gould | v.4 (1850-1883) | 1850
+    BirdsAsiaJohnGoIIIGoul | Birds of Asia / by John Gould | v.3 (1850-1883) | 1850
+    BirdsAsiaJohnGoIGoul | Birds of Asia / by John Gould | v.1 (1850-1883) | 1850
+    BirdsAsiaJohnGoVIIGoul | Birds of Asia / by John Gould | v.7 (1850-1883) | 1850
+    BirdsAsiaJohnGoVIGoul | Birds of Asia / by John Gould | v.6 (1850-1883) | 1850
+Gould, The Birds of Asia | search 'title:(birds of Asia) AND creator:(Gould)': 17 found
+    BirdsAsiaJohnGoIIGoul | Birds of Asia / by John Gould | v.2 (1850-1883) | 1850
+    india.history.resource.100564 | The Birds of Asia, in Seven Volumes, Vol. VII | None | 1883
+    india.history.resource.100560 | The Birds of Asia, in Seven Volumes, Vol. III | None | 1883
+    india.history.resource.100561 | The Birds of Asia, in Seven Volumes, Vol. II | None | 1883
+    india.history.resource.100573 | The Birds of Asia, in Seven Volumes, Vol. VI | None | 1883
+    india.history.resource.100563 | The Birds of Asia, in Seven Volumes, Vol. I | None | 1883
+    BirdsAsiaJohnGoVIGoul | Birds of Asia / by John Gould | v.6 (1850-1883) | 1850
+    india.history.resource.100566 | The Birds of Asia, in Seven Volumes, Vol. IV | None | 1883
+    india.history.resource.100559 | The Birds of Asia, in Seven Volumes, Vol. V | None | 1883
+    BirdsAsiaJohnGoIIIGoul | Birds of Asia / by John Gould | v.3 (1850-1883) | 1850
+    BirdsAsiaJohnGoIVGoul | Birds of Asia / by John Gould | v.4 (1850-1883) | 1850
+    BirdsAsiaJohnGoVGoul | Birds of Asia / by John Gould | v.5 (1850-1883) | 1850
+    biostor-109155 | 8. DESCRIPTIONS OF FOUR NEW SPECIES OF BIRDS FROM EASTERN AS | 1865 | 1865
+    BirdsAsiaJohnGoIGoul | Birds of Asia / by John Gould | v.1 (1850-1883) | 1850
+    birdsofasia0000goul | Birds of Asia | None | 1969
+    BirdsAsiaJohnGoVIIGoul | Birds of Asia / by John Gould | v.7 (1850-1883) | 1850
+    birdsofasiaillus0000john | Birds of Asia. Illustrations from the lithographs of John Go | None | 1969
+  BirdsAsiaJohnGoIGoul | v.1 (1850-1883) | pages 336 | text 107 | plates 222 | blank 0 | other 4
