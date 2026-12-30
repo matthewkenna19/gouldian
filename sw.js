@@ -1,6 +1,6 @@
 /* Gouldian service worker. Keeps the app and the guide's text on the phone so it opens with no signal,
    and keeps pictures, calls and maps as they are viewed or downloaded as a pack. */
-const BUILD = '20261230-024823';
+const BUILD = '20261230-032923';
 const SHELL = 'gouldian-shell-' + BUILD, MEDIA = 'gouldian-media-v1';
 const PRECACHE = ["index.html", "manifest.webmanifest", "au.json", "world.json", "traits.json", "media.json", "wmedia.json", "thumbs.json", "colours.json", "gbif.json", "land.json", "countries.json", "vendor/leaflet.js", "vendor/leaflet.css", "icons/icon-180.png", "icons/icon-192.png", "fonts/figtree-latin-ext-wght-normal.woff2", "fonts/figtree-latin-wght-normal.woff2", "fonts/newsreader-latin-ext-wght-italic.woff2", "fonts/newsreader-latin-ext-wght-normal.woff2", "fonts/newsreader-latin-wght-italic.woff2", "fonts/newsreader-latin-wght-normal.woff2"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });

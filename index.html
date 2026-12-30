@@ -208,7 +208,7 @@ textarea{min-height:92px;resize:vertical}
 </style>
 
 <script>
-const BUILD = "20261230-024823";
+const BUILD = "20261230-032923";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -797,7 +797,7 @@ const ID = (() => {
 /* ---------- UI state, routing, shared pieces ---------- */
 const ui = {
   route: { name: 'guide' }, lastTab: 'guide', scroll: {},
-  guide: { q: '', scope: 'au', group: '', region: '', hab: '', col: '', realm: '', wreg: '', whab: '', wdiet: '', wst: '' },
+  guide: { q: '', scope: 'au', group: '', region: '', hab: '', col: '', realm: '', wreg: '', whab: '', wdiet: '', wst: '', wfam: '', wlimit: 120 },
   ident: { text: '', region: '', place: '', size: -1, cols: [], res: null, ai: null, aiBusy: false, aiErr: '' },
   start: { place: '', region: '', proto: 'Traveling', country: '' },
   lifeSort: 'recent', lifeAdd: { c: '', date: '', place: '' }, accounts: {}, accountBusy: '',
@@ -851,6 +851,12 @@ function installHint() {
   if (IS_INSTALLED || !IS_IOS || prefs.hintOff) return '';
   return '<p class="hint">Install Gouldian on your iPhone: in Safari, tap the Share button, then “Add to Home Screen”.<br><button class="btn" data-act="hintOff">Got it</button></p>';
 }
+/* family names of the world checklist, in checklist order (so related families sit together) */
+let worldFams = null;
+function worldFamilies() {
+  if (!worldFams || !worldFams.length) { const seen = new Set(); worldFams = []; for (const w of WORLD) if (w[3] && !seen.has(w[3])) { seen.add(w[3]); worldFams.push(w[3]); } }
+  return worldFams;
+}
 function viewGuide() {
   const g = ui.guide, world = g.scope === 'world';
   const sel = (id, key, first, opts, cur) => `<select id="${id}" data-in="${key}" aria-label="${first}">${opt('', first, cur) + opts.map(([v, l]) => opt(v, l, cur)).join('')}</select>`;
@@ -864,6 +870,7 @@ function viewGuide() {
   </div>
   ${world ? `<div class="row"><select data-in="guideCountry" id="g-country" aria-label="Birds of one country" class="grow"><option value="">Birds of one country…</option></select></div>` : ''}
   ${world ? `<div class="chips" id="g-wreg" role="group" aria-label="Region">${[['', 'All regions'], ...REGIONS.map((n, i) => [String(i), n])].map(([k, l]) => `<button class="chip" data-act="guideWreg" data-r="${k}" aria-pressed="${g.wreg === k}">${esc(l)}</button>`).join('')}</div>
+  <div class="row"><select id="g-wfam" data-in="guideWfam" aria-label="Bird family" class="grow">${opt('', 'Any bird family', g.wfam) + worldFamilies().map(f => opt(f, f, g.wfam)).join('')}</select></div>
   <div class="row">
     ${sel('g-whab', 'guideWhab', 'Any main habitat', BB.habOpts.map(h => [h, h]), g.whab)}
     ${sel('g-wdiet', 'guideWdiet', 'Any main diet', BB.dietOpts.map(d => [d, d]), g.wdiet)}
@@ -884,12 +891,13 @@ function guideResults() {
   if (g.scope === 'world') {
     let codes = q ? searchSpecies(q, 20000) : WORLD.map(w => w[0]);
     if (g.wreg !== '') { if (wmState === 'idle') loadWorldMedia(); const bit = 1 << +g.wreg, rg = WM && WM.r; codes = rg ? codes.filter(c => rg[c] & bit) : []; }
+    if (g.wfam) { const fam = new Map(WORLD.map(w => [w[0], w[3]])); codes = codes.filter(c => fam.get(c) === g.wfam); }
     if (g.realm || g.whab || g.wdiet || g.wst) codes = codes.filter(c => { const r = TRAITS.get(c); return r && (!g.realm || (r[3] || '').includes(g.realm)) && (!g.whab || r[8] === g.whab) && (!g.wdiet || r[10] === g.wdiet) && (!g.wst || (r[0] || '').startsWith(g.wst)); });
     $('#g-count').textContent = codes.length.toLocaleString() + ' species';
-    const shown = codes.slice(0, 120);
+    const shown = codes.slice(0, g.wlimit);
     box.innerHTML = (g.wreg !== '' && wmState !== 'ready' ? `<p class="note">${wmState === 'failed' ? 'The region data did not load. Reload the page to try again.' : 'Loading the regions…'}</p>` : '') + (worldState === 'loading' || traitState === 'loading' ? '<p class="note">Loading the world checklist and traits…</p>' : traitState === 'failed' ? '<p class="note">The trait data did not load, so the filters above find nothing. Reload the page to try again.</p>' : '')
       + (shown.length ? `<div class="list">${shown.map(c => { const r = TRAITS.get(c), st = r && r[0] && r[0] !== 'LC' ? `<span class="tag ${r[0] === 'NT' || r[0] === 'DD' ? 'gold' : 'rose'}">${esc(r[0])}</span>` : ''; return birdRow(c, marksOf(c) + st || ' '); }).join('')}</div>` : (worldState === 'ready' ? '<p class="empty">No species match. Try removing a filter.</p>' : ''))
-      + (codes.length > shown.length ? `<p class="note">Showing the first ${shown.length} of ${codes.length.toLocaleString()}. Search or add a filter to narrow the list.</p>` : '');
+      + (codes.length > shown.length ? `<div class="row" style="justify-content:center"><button class="btn" data-act="guideMore">Show more (${(codes.length - shown.length).toLocaleString()} left)</button></div><p class="note">Showing the first ${shown.length} of ${codes.length.toLocaleString()}. Pick a region, a family or a filter to narrow the list.</p>` : '');
     return;
   }
   let list = AU.filter(b => (!g.group || b.g === g.group) && (!g.region || b.st.includes(g.region)) && (!g.hab || b.hab.includes(g.hab)) && (!g.col || b.col.includes(g.col)));
@@ -912,6 +920,14 @@ function similar(a) {
   return AU.filter(o => o.g === a.g && o.c !== a.c)
     .map(o => [o.col.filter(c => a.col.includes(c)).length * 2 - Math.abs(sizeClass(o.cm) - sizeClass(a.cm)) * 1.5 + (o.s.split(' ')[0] === a.s.split(' ')[0] ? 1.5 : 0), o])
     .filter(x => x[0] >= 2).sort((x, y) => y[0] - x[0]).slice(0, 3).map(x => x[1]);
+}
+/* size class and main colours for a bird without a written account (the same notes the Nearby filters use) */
+function glance(code) {
+  const cols = birdCols(code), sz = birdSize(code);
+  if (!cols && sz < 0) return '';
+  return `<div class="stack" style="gap:6px">${sz >= 0 ? `<p><b>Size.</b> ${SIZES[sz][1]}, ${SIZES[sz][2]}${auBy.get(code) ? '' : ' (judged from its weight)'}.</p>` : ''}
+    ${cols ? `<p><b>Main colours.</b></p><div class="chips wrapc">${cols.map(c => `<span class="tag plain" style="gap:5px"><span class="dot" style="background:${HEX[c]}"></span>${c}</span>`).join('')}</div>
+    <p class="note">Colours of males and females together, noted by Claude from general knowledge. Check them against the pictures.</p>` : ''}</div>`;
 }
 function viewBird(code) {
   const b = bird(code), a = b.au, t = tr(code), life = lifeMap().get(code), act = activeSession(), mark = store.docs.get('m_' + code);
@@ -948,7 +964,7 @@ function viewBird(code) {
       ${[['Field marks', acc.id], ['Range', acc.range], ['Habitat', acc.habitat], ['Behaviour', acc.behaviour], ['Diet', acc.diet], ['Breeding', acc.breeding], ['Call', acc.call]].filter(x => x[1]).map(([k, v]) => `<p><b>${k}.</b> ${esc(v)}</p>`).join('')}
       <div class="chips wrapc">${acc.size_cm ? `<span class="tag plain">${esc(acc.size_cm)} cm</span>` : ''}</div>
       <p class="note">Written by Claude just now from general knowledge. Check it against a field guide.</p></div>`
-      : `<div class="card stack sec"><h3>Description</h3><p>Written field marks cover ${AU.length} Australian birds so far. Other species have photos, a sighting map and, where one was found, a call and an old plate.</p>
+      : `<div class="card stack sec"><h3>Description</h3>${glance(code)}<p>Written field marks cover ${AU.length} Australian birds so far. Other species have photos, a sighting map and, where one was found, a call and an old plate.</p>
       ${caps.sample ? `<div><button class="btn" data-act="askAccount" data-c="${esc(code)}" ${ui.accountBusy === code ? 'disabled' : ''}>${ui.accountBusy === code ? 'Claude is writing…' : 'Ask Claude for a short description'}</button></div>` : ''}</div>`);
   }
   return `<div class="wrap">
@@ -1238,6 +1254,7 @@ function render() {
   if (r.name === 'identify') identResults();
   if (r.name === 'session') sessionParts();
   if (r.name === 'guide' && $('#g-country')) loadNearExtras().then(() => { const el = $('#g-country'); if (el && el.options.length < 3) el.innerHTML = countryOptions().replace('A point on the map', 'Birds of one country…'); });
+  if (r.name === 'bird' && !COLS) loadNearExtras().then(() => { if (ui.route.name === 'bird' && ui.route.id === r.id && birdCols(r.id) && !auBy.get(r.id)) render(); });
   if (r.name === 'near') { nearMount(); if ((near.lat != null || near.country) && near.status === 'idle') loadNear(); else nearPaint(); }
   const tab = TABS.includes(r.name) ? r.name : r.name === 'list' ? 'lists' : r.name === 'trip' ? 'session' : ui.lastTab;
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -1655,7 +1672,8 @@ const ACT = {
   heroStep(el) { heroStep(+el.dataset.d); },
   playCall(el) { playCall(el.dataset.c); },
   guideScope(el) { ui.guide.scope = el.dataset.s; render(); },
-  guideWreg(el) { ui.guide.wreg = el.dataset.r; document.querySelectorAll('#g-wreg .chip').forEach(c => c.setAttribute('aria-pressed', String(c === el))); guideResults(); },
+  guideMore() { ui.guide.wlimit += 240; guideResults(); },
+  guideWreg(el) { ui.guide.wreg = el.dataset.r; ui.guide.wlimit = 120; document.querySelectorAll('#g-wreg .chip').forEach(c => c.setAttribute('aria-pressed', String(c === el))); guideResults(); },
   guideGroup(el) { ui.guide.group = el.dataset.g; document.querySelectorAll('#g-groups .chip').forEach(c => c.setAttribute('aria-pressed', String(c === el))); guideResults(); },
   idSize(el) { const i = +el.dataset.i, d = ui.ident; d.size = d.size === i ? -1 : i; el.parentNode.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.i === d.size))); },
   idCol(el) { const c = el.dataset.col, d = ui.ident; d.cols = d.cols.includes(c) ? d.cols.filter(x => x !== c) : [...d.cols, c]; el.setAttribute('aria-pressed', String(d.cols.includes(c))); },
@@ -1708,6 +1726,7 @@ const IN = {
   guideCol(el) { ui.guide.col = el.value; guideResults(); },
   guideRealm(el) { ui.guide.realm = el.value; guideResults(); },
   guideWhab(el) { ui.guide.whab = el.value; guideResults(); },
+  guideWfam(el) { ui.guide.wfam = el.value; ui.guide.wlimit = 120; guideResults(); },
   guideWdiet(el) { ui.guide.wdiet = el.value; guideResults(); },
   guideWst(el) { ui.guide.wst = el.value; guideResults(); },
   idText(el) { ui.ident.text = el.value; },

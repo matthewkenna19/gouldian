@@ -4,6 +4,7 @@ A personal, non-commercial bird field guide and logbook that installs on a phone
 
 - Field guide for the world's birds, with fuller accounts for Australia: photos, old illustrated plates, calls, sighting maps.
 - **Nearby**: choose a place on the map and a month to list the birds recorded there, then narrow the list by size and colour.
+- World guide by region, country and bird family.
 - Identify from a description (Australian accounts), wish lists, birding sessions with eBird export, life list.
 - Works offline once opened; pictures, calls and maps can be downloaded as packs (Settings, the cog at the top right).
 
@@ -24,11 +25,13 @@ Open the site in Safari, tap the Share button, then **Add to Home Screen**.
 | Land outline | Natural Earth | public domain |
 | Fonts | Figtree, Newsreader | SIL Open Font License |
 
-Australian descriptions and field marks were written by Claude from general knowledge and should be checked against a field guide.
+Australian descriptions and field marks, and the colour notes for other birds, were written by Claude from general knowledge and
+should be checked against a field guide.
 Many of the photos and recordings are licensed for non-commercial use only, so this project must stay non-commercial.
 
 ## How it is put together
 
 `index.html` is the whole app (plain HTML, CSS and JavaScript, no build step needed to run it). The other files are data:
-JSON indexes, sprite sheets of pictures (`ph`, `pl`, `cp`, `wp`, `wl`, `t`), call packs (`c`) and map grids (`wm`).
+JSON indexes; Australian pictures in sprite sheets (`ph`, `pl`, `cp`) and call packs (`c`); world plates (`wl`); world photos
+(`wp`), calls (`wc`) and male, female and juvenile photos (`wx`) as one file each; list icons (`t`); and map grids (`wm`).
 `sw.js` keeps the app and what you have viewed on the device for offline use.
