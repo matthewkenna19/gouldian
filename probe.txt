@@ -6,3 +6,4 @@
   monographtrogon1goula | pt.1 (1858) | pages 34 | text 15 | plates 14 | blank 1 | other 1
   monographtrogon2goul | pt.2 (1869) | pages 54 | text 26 | plates 14 | blank 0 | other 11
   monographtrogon3goul | pt.3 (1875) | pages 48 | text 23 | plates 12 | blank 1 | other 9
+  monographtrogon4goul | pt.4 (1875) | pages 60 | text 36 | plates 11 | blank 0 | other 10
