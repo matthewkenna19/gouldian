@@ -216,6 +216,8 @@ textarea{min-height:92px;resize:vertical}
 .ntile .spr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:var(--a);background-color:transparent}
 .ntile.paper .spr{width:min(100cqw,calc(100cqh * var(--a)))}
 .ntile.photo .spr{width:max(100cqw,calc(100cqh * var(--a)))}
+.flagbtn { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.flagbtn[aria-pressed="true"] { text-decoration: none; font-weight: 600; }
 .updbar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bar);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);font-weight:600}
 .updbar .btn{background:#fff;color:var(--bar);border-color:#fff}
 .logbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:20px;line-height:1;color:var(--accent);margin-left:8px}
@@ -223,7 +225,7 @@ textarea{min-height:92px;resize:vertical}
 </style>
 
 <script>
-const BUILD = "20261230-092151";
+const BUILD = "20261230-104545";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -524,19 +526,22 @@ let heroNow = { slides: [], i: 0 };
 function heroSlides(code) {
   const out = [];
   for (const p of plateList(code)) out.push({ paper: 1, a: p.w / p.h, css: p.css, alt: `Gould's plate of ${p.l}`,
-    cap: `<b>Gould's plate, 1848</b> · <i class="sci">${esc(p.l)}</i>${p.e ? ' · ' + esc(p.e) : ''}`, sub: `John Gould, The Birds of Australia, vol. ${p.v}. Public domain.` });
+    cap: `<b>Gould's plate, 1848</b> · <i class="sci">${esc(p.l)}</i>${p.e ? ' · ' + esc(p.e) : ''}`, sub: `John Gould, The Birds of Australia, vol. ${p.v}. Public domain.`, flag: code + '|Gould, Birds of Australia: ' + p.l });
   for (const p of commonsPlateList(code)) out.push({ paper: 1, a: p.a, css: p.css, alt: `Plate from ${p.work}`, cap: `<b>${esc(p.work)}</b>`, sub: `Public domain, via Wikimedia Commons · ${esc(p.title)}` });
   for (const p of foundPlateList(code)) {
     const ia = /^ia:([^/]+)\/n(\d+)$/.exec(p.title);          /* a plate taken from a library scan of the book itself */
     const src = ia ? `Public domain, from the library scan at the Internet Archive · <a href="https://archive.org/details/${ia[1]}/page/n${ia[2]}/mode/1up" target="_blank" rel="noopener">see the page ↗</a>`
       : `Public domain, via Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.title.replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(p.title.length > 44 ? p.title.slice(0, 42) + '…' : p.title)} ↗</a>`;
-    out.push({ paper: 1, a: p.a, css: p.css, alt: `Old plate: ${p.cap}`, cap: `<b>${esc(p.cap)}</b>`, sub: src });
+    out.push({ paper: 1, a: p.a, css: p.css, alt: `Old plate: ${p.cap}`, cap: `<b>${esc(p.cap)}</b>`, sub: src, flag: code + '|' + p.title });
   }
   for (const p of [...curatedList(code), ...photoList(code), ...worldPhotoList(code)]) out.push({ paper: 0, a: p.a, css: p.css, alt: `${p.label} photo`,
     cap: `<b>${esc(p.label === 'Photo' ? 'Photo' : p.label + ' · photo')}</b>`, sub: `${esc(p.credit)} · ${p.src || 'iNaturalist'}${p.obs ? ` · <a href="https://www.inaturalist.org/observations/${p.obs}" target="_blank" rel="noopener">observation ↗</a>` : ''}` });
   return out;
 }
-const heroCap = s => `${s.cap}<span class="hsub">${s.sub}</span>`;
+/* A plate can be flagged as showing the wrong bird (or lying on its side): the flags are kept on the phone and listed in Settings, to be copied out. */
+const flagged = k => !!(prefs.flags && prefs.flags[k]);
+const flagBtn = s => s.flag ? ` · <button class="flagbtn" data-act="flagPlate" data-k="${esc(s.flag)}" aria-pressed="${flagged(s.flag)}">${flagged(s.flag) ? 'Flagged as wrong ✓' : 'Wrong bird?'}</button>` : '';
+const heroCap = s => `${s.cap}<span class="hsub">${s.sub}${flagBtn(s)}</span>`;
 function heroCard(code) {
   if (wmState === 'idle') loadWorldMedia();
   const s = heroSlides(code); heroNow = { slides: s, i: 0 }; if (!s.length) return '';
@@ -1752,10 +1757,17 @@ function settingsHtml() {
     <p class="note">They are kept on this phone only. Save a backup file now and then, and before changing phones.</p>
     <div class="row"><button class="btn" data-act="backup">Save a backup</button><label class="btn">Restore a backup<input type="file" accept="application/json,.json" data-in="restoreFile" hidden></label></div>
   </div>
+  <div class="stack"><b>Plates you flagged as wrong</b><div id="flagbox">${flagsHtml()}</div></div>
   <div class="stack"><b>Where the content comes from</b>
     <p class="note">Names and codes: eBird/Clements checklist. Traits: BIRDBASE v2025.1 (Şekercioğlu et al. 2025). Photos: iNaturalist contributors, and Wikimedia Commons for a few birds. Calls: iNaturalist and xeno-canto recordists. Each is credited beside the picture or recording, under Creative Commons licences (many are non-commercial only). Plates: John Gould, Buffon, Morris and other illustrators of the 18th to early 20th centuries, public domain, via Project Gutenberg, Wikimedia Commons and the library scans at the Internet Archive (Biodiversity Heritage Library). Sighting maps and the Nearby lists: GBIF. Map: © OpenStreetMap contributors. Australian descriptions were written by Claude and should be checked against a field guide. This is a personal, non-commercial project.</p>
   </div>
   <button class="btn" data-act="closeSheet">Close</button>`;
+}
+function flagsHtml() {
+  const n = Object.keys(prefs.flags || {}).length;
+  return n ? `<p class="note">${n} plate${n === 1 ? '' : 's'} flagged. Copy the list and paste it into the chat, and they will be checked and fixed.</p>
+    <div class="row"><button class="btn" data-act="flagsCopy">Copy the list</button><button class="btn" data-act="flagsClear">Clear</button></div>`
+    : '<p class="note">None yet. Under any plate, tap “Wrong bird?” if it shows the wrong bird or lies on its side.</p>';
 }
 function settingsPaint() { const box = $('#packs'); if (box && packs.have) box.innerHTML = packRows(); }
 function openSettings() { openSheet(settingsHtml()); packsLoad().then(settingsPaint); }
@@ -1791,6 +1803,18 @@ const ACT = {
   packStop(el) { const st = packs.state[el.dataset.p]; if (st) st.stop = true; },
   hintOff() { prefs.hintOff = 1; lsSave(); render(); },
   reloadApp() { location.reload(); },
+  flagPlate(el) {
+    const k = el.dataset.k; prefs.flags = prefs.flags || {};
+    if (prefs.flags[k]) delete prefs.flags[k]; else prefs.flags[k] = 1;
+    lsSave(); const cap = $('#hcap'); if (cap && heroNow.slides[heroNow.i]) cap.innerHTML = heroCap(heroNow.slides[heroNow.i]);
+    toast(prefs.flags[k] ? 'Flagged. The list is in Settings.' : 'Flag removed.');
+  },
+  flagsCopy() {
+    const text = Object.keys(prefs.flags || {}).map(k => { const [c, t] = k.split('|'); const w = WORLD.find(x => x[0] === c); return `${w ? w[1] : c} — ${t}`; }).join('\n');
+    const done = () => toast('Copied. Paste it into the chat.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => prompt('Copy this list:', text)); else prompt('Copy this list:', text);
+  },
+  flagsClear() { prefs.flags = {}; lsSave(); const b = $('#flagbox'); if (b) b.innerHTML = flagsHtml(); },
   nearLocate() { nearLocate(); },
   nearFollow() { nearFollow(!near.follow); },
   nearMore() { if (near.view === 'cards') near.cardLimit = (near.cardLimit || 60) + 60; else near.limit += 400; nearPaint(); },
