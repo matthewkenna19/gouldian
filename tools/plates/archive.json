@@ -1,6 +1,6 @@
 {
  "mode": "collect",
- "minutes": 320,
+ "minutes": 330,
  "works": [
   {
    "tag": "gb",
@@ -143,79 +143,327 @@
    ]
   },
   {
-   "tag": "zz",
-   "name": "Survey of further plate books",
+   "tag": "cb",
+   "name": "Catalogue of the Birds in the British Museum (1874-98)",
+   "check_rights": true,
    "search": [
-    "title:(\"monograph of the alcedinidae\") AND mediatype:texts",
-    "title:(\"monograph of the nectariniidae\") AND mediatype:texts",
-    "title:(\"monograph of the phasianidae\") AND mediatype:texts",
-    "title:(\"monograph of the pittidae\") AND mediatype:texts",
-    "title:(\"monograph of the paradiseidae\") AND mediatype:texts",
-    "title:(\"monograph of the bucerotidae\") AND mediatype:texts",
-    "title:(\"monograph of the capitonidae\") AND mediatype:texts",
-    "title:(\"monograph of the meropidae\") AND mediatype:texts",
-    "title:(\"monograph of the coraciidae\") AND mediatype:texts",
-    "title:(\"monograph of the jacamars\") AND mediatype:texts",
-    "title:(\"monograph of the hirundinidae\") AND mediatype:texts",
-    "title:(\"monograph of the turdidae\") AND mediatype:texts",
-    "title:(\"monograph of the pheasants\") AND mediatype:texts",
-    "title:(\"exotic ornithology\") AND mediatype:texts",
-    "title:(\"history of the birds of europe\") AND mediatype:texts",
-    "title:(\"planches coloriées\") AND mediatype:texts",
-    "title:(\"catalogue of the birds in the British Museum\") AND mediatype:texts",
-    "title:(\"history of the birds of New Zealand\") AND mediatype:texts",
-    "title:(\"birds of Ceylon\") AND mediatype:texts",
-    "title:(\"game birds of India\") AND mediatype:texts",
-    "title:(\"genera of birds\") AND mediatype:texts",
-    "title:(\"illustrations of ornithology\") AND mediatype:texts",
-    "title:(\"zoological illustrations\") AND mediatype:texts",
-    "title:(\"fauna japonica\") AND mediatype:texts",
-    "title:(\"oiseaux de la Chine\") AND mediatype:texts",
-    "title:(\"oiseaux d'Afrique\") AND mediatype:texts",
-    "title:(\"galerie des oiseaux\") AND mediatype:texts",
-    "title:(\"oiseaux-mouches\") AND mediatype:texts",
-    "title:(\"birds of America\") AND mediatype:texts AND creator:(Audubon)",
-    "title:(\"american ornithology\") AND mediatype:texts",
-    "title:(\"illustrations of the zoology of South Africa\") AND mediatype:texts",
-    "title:(\"avium species novae\") AND mediatype:texts",
+    "title:(\"catalogue of the birds in the British Museum\") AND mediatype:texts AND identifier:catalogueofbirds*"
+   ],
+   "take": "^catalogueofbirds\\d+brit$"
+  },
+  {
+   "tag": "ib",
+   "name": "The Ibis (1859-1921)",
+   "check_rights": true,
+   "search": [
+    "title:(ibis) AND mediatype:texts AND identifier:ibis*brit",
+    "title:(ibis) AND mediatype:texts AND identifier:ibisns*"
+   ],
+   "take": "^ibis(ns)?\\d+brit$"
+  },
+  {
+   "tag": "sk",
+   "name": "Sharpe, A Monograph of the Alcedinidae (1868-71)",
+   "check_rights": true,
+   "items": [
+    "monographofalced00shar"
+   ]
+  },
+  {
+   "tag": "bp",
+   "name": "Elliot and Sharpe, monographs of the Paradiseidae",
+   "check_rights": true,
+   "items": [
+    "monographParadi00Elli",
+    "MonographParadiv1Shar",
+    "MonographParadiv2Shar"
+   ]
+  },
+  {
+   "tag": "eh",
+   "name": "Elliot, A Monograph of the Bucerotidae (1877-82)",
+   "check_rights": true,
+   "items": [
+    "monographBucero00Elli"
+   ]
+  },
+  {
+   "tag": "mb",
+   "name": "Marshall, A Monograph of the Capitonidae (1870-71)",
+   "check_rights": true,
+   "items": [
+    "monographCapito00Mars"
+   ]
+  },
+  {
+   "tag": "dm",
+   "name": "Dresser, A Monograph of the Meropidae (1884-86)",
+   "check_rights": true,
+   "items": [
+    "monographmeropi00dres"
+   ]
+  },
+  {
+   "tag": "dc",
+   "name": "Dresser, A Monograph of the Coraciidae (1893)",
+   "check_rights": true,
+   "items": [
+    "monographcoraci00dres"
+   ]
+  },
+  {
+   "tag": "sj",
+   "name": "Sclater, A Monograph of the Jacamars and Puff-birds (1879-82)",
+   "check_rights": true,
+   "items": [
+    "monographofjacam00scla"
+   ]
+  },
+  {
+   "tag": "sh",
+   "name": "Sharpe and Wyatt, A Monograph of the Hirundinidae (1885-94)",
+   "check_rights": true,
+   "items": [
+    "monographofhirun01shar",
+    "monographofhirun02shar"
+   ]
+  },
+  {
+   "tag": "st",
+   "name": "Seebohm, A Monograph of the Turdidae (1898-1902)",
+   "check_rights": true,
+   "items": [
+    "mobot31753003757629",
+    "mobot31753003757637"
+   ]
+  },
+  {
+   "tag": "gi",
+   "name": "Gould, Monograph of the Pittidae (1880-81)",
+   "check_rights": true,
+   "items": [
+    "monographpittid00goul"
+   ]
+  },
+  {
+   "tag": "et",
+   "name": "Elliot, A Monograph of the Tetraoninae (1865)",
+   "check_rights": true,
+   "items": [
+    "monographtetrao00elli"
+   ]
+  },
+  {
+   "tag": "bh",
+   "name": "Beebe, A Monograph of the Pheasants (1918-22)",
+   "check_rights": true,
+   "items": [
+    "monographpheasa1Beeb",
+    "monographpheasa2Beeb",
+    "monographpheasa3Beeb",
+    "monographpheasa4Beeb"
+   ]
+  },
+  {
+   "tag": "se",
+   "name": "Sclater and Salvin, Exotic Ornithology (1866-69)",
+   "check_rights": true,
+   "items": [
+    "Exoticornitholo00Scla"
+   ]
+  },
+  {
+   "tag": "sx",
+   "name": "Spix, Avium species novae (1824-25)",
+   "check_rights": true,
+   "items": [
+    "AviumspeciesnovISpix",
+    "AviumspeciesnovIISpix"
+   ]
+  },
+  {
+   "tag": "di",
+   "name": "Des Murs, Iconographie ornithologique (1845-49)",
+   "check_rights": true,
+   "items": [
+    "Iconographieorn00DesMA"
+   ]
+  },
+  {
+   "tag": "rm",
+   "name": "Rowley, Ornithological Miscellany (1876-78)",
+   "check_rights": true,
+   "items": [
+    "Ornithologicalm2"
+   ],
+   "search": [
+    "title:(\"ornithological miscellany\") AND mediatype:texts"
+   ],
+   "take": "^Ornithologicalm\\d$"
+  },
+  {
+   "tag": "ah",
+   "name": "Sclater and Hudson, Argentine Ornithology (1888-89)",
+   "check_rights": true,
+   "items": [
+    "argentineornitho01sclarich",
+    "argentineornitho02sclarich"
+   ]
+  },
+  {
+   "tag": "gg",
+   "name": "Gray, The Genera of Birds (1844-49)",
+   "check_rights": true,
+   "items": [
+    "generabirds1gray",
+    "generabirds2gray",
+    "generabirds3gray"
+   ]
+  },
+  {
+   "tag": "te",
+   "name": "Temminck, Nouveau recueil de planches coloriees (1820-39)",
+   "check_rights": true,
+   "items": [
+    "nouveaurecueildv1temm",
+    "nouveaurecueildv2temm",
+    "nouveaurecueildv3temm",
+    "nouveaurecueildv4temm",
+    "nouveaurecueild00temm"
+   ]
+  },
+  {
+   "tag": "bn",
+   "name": "Buller, A History of the Birds of New Zealand (1888)",
+   "check_rights": true,
+   "items": [
+    "historybirdsnew1bull",
+    "historybirdsnew2bull"
+   ]
+  },
+  {
+   "tag": "lc",
+   "name": "Legge, A History of the Birds of Ceylon (1880)",
+   "check_rights": true,
+   "items": [
+    "historybirdscey1legg",
+    "historybirdscey2legg",
+    "historybirdscey3legg"
+   ]
+  },
+  {
+   "tag": "hg",
+   "name": "Hume and Marshall, The Game Birds of India, Burmah and Ceylon (1879-81)",
+   "check_rights": true,
+   "items": [
+    "gamebirdsofindia01hume",
+    "gamebirdsofindia02hume",
+    "gamebirdsofindia03hume"
+   ]
+  },
+  {
+   "tag": "br",
+   "name": "Bree, A History of the Birds of Europe not observed in the British Isles (1859-63)",
+   "check_rights": true,
+   "items": [
+    "historyofbirdso01bree",
+    "historybirdsEurIIBree",
+    "historybirdsEurIIIBree",
+    "historybirdsEurIVBree"
+   ]
+  },
+  {
+   "tag": "rl",
+   "name": "Rothschild, The Avifauna of Laysan (1893-1900)",
+   "check_rights": true,
+   "items": [
+    "avifaunaLaysannplatRoth"
+   ]
+  },
+  {
+   "tag": "vg",
+   "name": "Vieillot, La Galerie des oiseaux (1820-26)",
+   "check_rights": true,
+   "items": [
+    "galeriedesoisea1viei",
+    "galeriedesoisea2viei",
+    "galeriedesoisea00viei"
+   ]
+  },
+  {
+   "tag": "lh",
+   "name": "Lesson, hummingbird monographs (1829-32)",
+   "check_rights": true,
+   "items": [
+    "Histoirenaturel00Less",
+    "lestrochilides00less"
+   ]
+  },
+  {
+   "tag": "au",
+   "name": "Audubon, The Birds of America, octavo edition (1839-44)",
+   "check_rights": true,
+   "search": [
+    "title:(\"birds of America\") AND creator:(Audubon) AND mediatype:texts AND identifier:birdsofameri*"
+   ],
+   "take": "^birdsofameri\\d18391871audu$"
+  },
+  {
+   "tag": "zz",
+   "name": "Survey 2",
+   "search": [
+    "title:(\"proceedings of the zoological society of london\") AND mediatype:texts AND identifier:proceedingsofzoo*",
+    "title:(\"proceedings of the general meetings for scientific business\") AND mediatype:texts",
+    "title:(\"novitates zoologicae\") AND mediatype:texts",
+    "title:(\"birds of Africa\") AND creator:(Shelley) AND mediatype:texts",
+    "title:(\"history of the birds of Europe\") AND creator:(Dresser) AND mediatype:texts",
     "title:(\"biologia centrali-americana\") AND mediatype:texts AND title:(aves)",
-    "title:(\"birds of Africa\") AND mediatype:texts",
-    "title:(\"ornithological miscellany\") AND mediatype:texts",
-    "title:(\"extinct birds\") AND mediatype:texts",
-    "title:(\"avifauna of Laysan\") AND mediatype:texts",
-    "title:(\"coloured figures of the birds of the British Islands\") AND mediatype:texts",
-    "title:(\"birds of the Japanese empire\") AND mediatype:texts",
-    "title:(\"monograph of the paradiseidae or birds of paradise\") AND mediatype:texts",
-    "title:(\"birds of South America\") AND mediatype:texts",
-    "title:(\"argentine ornithology\") AND mediatype:texts",
-    "title:(\"birds of New Guinea\") AND mediatype:texts",
-    "title:(\"handbook to the birds of Australia\") AND mediatype:texts",
-    "title:(\"iconographie ornithologique\") AND mediatype:texts",
-    "title:(\"voyage au pôle sud\") AND mediatype:texts AND title:(zoologie)",
-    "title:(\"ibis\") AND mediatype:texts AND collection:(biodiversity) AND year:[1859 TO 1900]",
-    "title:(\"geographical distribution of the family charadriidae\") AND mediatype:texts",
-    "title:(\"monograph of the tetraoninae\") AND mediatype:texts",
-    "title:(\"monograph of the cinnyridae\") AND mediatype:texts",
-    "title:(\"birds of Asia\") AND mediatype:texts"
+    "title:(\"monograph of the nectariniidae\") AND mediatype:texts",
+    "title:(\"stray feathers\") AND mediatype:texts",
+    "title:(\"journal für ornithologie\") AND mediatype:texts AND year:[1853 TO 1900]",
+    "title:(\"zoological sketches\") AND creator:(Wolf)",
+    "title:(\"illustrations of the birds of California\")",
+    "title:(\"birds of north and middle america\")",
+    "title:(emu) AND collection:(biodiversity) AND mediatype:texts AND year:[1901 TO 1925]",
+    "title:(auk) AND collection:(biodiversity) AND mediatype:texts AND year:[1884 TO 1925]",
+    "title:(\"oiseaux\") AND creator:(Oustalet) AND mediatype:texts",
+    "title:(\"birds of Celebes\")",
+    "title:(\"birds of the Philippine\")",
+    "title:(\"abbildungen\") AND title:(vögel) AND mediatype:texts",
+    "title:(\"ornithologie\") AND creator:(Reichenbach)",
+    "title:(\"vögel afrikas\") AND mediatype:texts",
+    "title:(\"birds of Burma\")",
+    "title:(\"fauna of British India\") AND title:(birds)",
+    "title:(\"ornithology of the Straits of Gibraltar\")",
+    "title:(\"birds of Haiti\")",
+    "title:(\"birds of Borneo\")",
+    "title:(\"exploration of Mount Kina Balu\")",
+    "title:(\"zoology of the voyage of H.M.S. Erebus\")",
+    "title:(\"voyage de la Coquille\") AND title:(zoologie)",
+    "title:(\"voyage autour du monde\") AND title:(zoologie) AND mediatype:texts",
+    "title:(\"zoology of Captain Beechey\")",
+    "title:(\"fauna boreali-americana\")",
+    "title:(\"illustrations of Indian ornithology\")",
+    "title:(\"icones avium\")",
+    "title:(\"monograph of the anatidae\")",
+    "title:(\"natural history of the ducks\")",
+    "title:(\"monograph of the felidae\")",
+    "title:(\"coloured illustrations of British birds\")",
+    "title:(\"birds of Japan\")",
+    "title:(\"oiseaux dorés\")",
+    "title:(\"histoire naturelle des perroquets\")",
+    "title:(\"illustrations of the family of Psittacidae\")",
+    "title:(\"monograph of the weaver-birds\")",
+    "title:(\"monograph of the lories\")",
+    "title:(\"parrots in captivity\")",
+    "title:(\"foreign finches in captivity\")",
+    "title:(\"pigeons\") AND creator:(Knip) AND mediatype:texts",
+    "title:(\"histoire naturelle des pigeons\")",
+    "title:(\"iconographie des pigeons\")",
+    "title:(\"iconographie des perroquets\")",
+    "title:(\"nests and eggs of birds found breeding in Australia\")"
    ]
   }
  ],
- "run": 4,
- "text_search": [
-  {
-   "q": "creator:(Boddaert) AND mediatype:texts",
-   "take": "planches|enlumin|table",
-   "max": 5
-  },
-  {
-   "q": "title:(planches enluminéez) AND mediatype:texts",
-   "take": ".",
-   "max": 4
-  },
-  {
-   "q": "title:(Boddaert) AND title:(table) AND mediatype:texts",
-   "take": ".",
-   "max": 4
-  }
- ]
+ "run": 5
 }
