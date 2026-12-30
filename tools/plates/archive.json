@@ -50,10 +50,9 @@
     "historyofbritish07morr",
     "historyofbritish08morr",
     "historyofbritish04morr",
-    "historyofbritish05morr"
-   ],
-   "search": [
-    "title:(history of British birds) AND creator:(Morris)"
+    "historyofbritish05morr",
+    "historyofbri318511867morr",
+    "historyofbri518511867morr"
    ]
   },
   {
@@ -69,43 +68,25 @@
   },
   {
    "tag": "ga",
-   "name": "Gould, The Birds of Australia",
-   "search": [
-    "identifier:birdsAustralia*"
-   ],
-   "take": "^birdsAustralia.*Goul$"
+   "name": "Gould, The Birds of Australia"
   },
   {
    "tag": "gn",
-   "name": "Gould, The Birds of New Guinea",
-   "search": [
-    "identifier:birdsnewguineaa*"
-   ],
-   "take": "^birdsnewguineaa\\dgoul$"
+   "name": "Gould, The Birds of New Guinea"
   },
   {
    "tag": "gs",
-   "name": "Gould, The Birds of Asia",
-   "search": [
-    "identifier:BirdsAsia*",
-    "title:(birds of Asia) AND creator:(Gould)"
-   ],
-   "take": "^BirdsAsiaJohnGo.*Goul$"
+   "name": "Gould, The Birds of Asia"
   },
   {
    "tag": "gt",
-   "name": "Gould, Trochilidae",
-   "search": [
-    "identifier:monographTrochi*",
-    "title:(Trochilidae) AND creator:(Gould)"
-   ],
-   "take": "^monographTrochi.*Goul$"
+   "name": "Gould, Trochilidae"
   },
   {
    "tag": "gh",
    "name": "Gould, A Century of Birds from the Himalaya Mountains",
-   "search": [
-    "title:(century of birds) AND creator:(Gould)"
+   "items": [
+    "centurybirdsfro00Goul"
    ]
   },
   {
@@ -118,10 +99,49 @@
   {
    "tag": "gz",
    "name": "Gould, Birds of the Beagle",
-   "search": [
-    "title:(zoology of the voyage) AND title:(Beagle) AND title:(birds)"
+   "items": [
+    "NHM_UK_L_3967751001",
+    "NHM_UK_L_3967752001",
+    "NHM_UK_L_3967753001"
+   ]
+  },
+  {
+   "tag": "bu",
+   "name": "Buffon, Planches enluminees",
+   "items": [
+    "planchesenlumin01mart",
+    "planchesenlumin02mart",
+    "planchesenlumin03mart",
+    "planchesenlumin04mart",
+    "planchesenlumin05mart",
+    "planchesenlumin06mart",
+    "planchesenlumin07mart",
+    "planchesenlumin08mart",
+    "planchesenlumin09mart",
+    "planchesenlumin10mart"
+   ]
+  },
+  {
+   "tag": "ma",
+   "name": "Mathews, The Birds of Australia (1910-27)",
+   "check_rights": true,
+   "items": [
+    "birdsaustralia1math",
+    "birdsaustralia2math",
+    "birdsaustralia3math",
+    "birdsaustralia4math",
+    "birdsaustralia5math",
+    "birdsaustralia6math",
+    "birdsaustralia7math",
+    "birdsaustralia8math",
+    "birdsaustralia9math",
+    "birdsaustralia10math",
+    "birdsaustralia11math",
+    "birdsaustraliaxiimath",
+    "birdsaustralia8supmath",
+    "birdsaustralia12sumath"
    ]
   }
  ],
- "run": 2
+ "run": 3
 }

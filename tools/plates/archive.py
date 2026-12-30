@@ -100,6 +100,9 @@ def main():
             b = get(f'https://archive.org/metadata/{item}')
             meta = json.loads(b) if b else {}; md = meta.get('metadata') or {}
             if not md: note('  no such book:', item); continue
+            rights = ' | '.join(str(md.get(k)) for k in ('possible-copyright-status', 'licenseurl', 'rights') if md.get(k))
+            if wk.get('check_rights') and not re.search(r'NOT_IN_COPYRIGHT|public domain|publicdomain', rights, re.I):
+                note(f'  {item}: left alone, the library does not mark it as out of copyright ({rights[:80] or "no statement"})'); index['items'][item] = {'tag': tag, 'done': True, 'v3': 1, 'pages': 0, 'kinds': '', 'heads': {}, 'plates': [], 'rights': rights[:120]}; continue
             text = pages_text(item, meta.get('files', []))
             if not text: note('  no page text for', item); index['items'][item] = {'tag': tag, 'done': True, 'pages': 0, 'kinds': '', 'heads': {}, 'plates': []}; continue
             kinds = [''] * len(text); heads = {}; plates = []; todo = []
@@ -125,7 +128,7 @@ def main():
                     if rec: plates.append(rec)
                     elif k == 'o': heads[n] = text[n][:340]
             plates.sort(key=lambda p: p['n'])
-            index['items'][item] = {'tag': tag, 'title': str(md.get('title'))[:80], 'vol': str(md.get('volume')), 'year': str(md.get('year') or md.get('date')), 'pages': len(text), 'kinds': ''.join(kinds), 'heads': heads, 'plates': plates, 'done': True, 'v3': 1}
+            index['items'][item] = {'tag': tag, 'rights': rights[:120], 'title': str(md.get('title'))[:80], 'vol': str(md.get('volume')), 'year': str(md.get('year') or md.get('date')), 'pages': len(text), 'kinds': ''.join(kinds), 'heads': heads, 'plates': plates, 'done': True, 'v3': 1}
             note(f"  {item} | {str(md.get('volume'))} | pages {len(text)} | text {kinds.count('t')} | plates {len(plates)} | blank {kinds.count('b')} | other {kinds.count('o')}")
             save(index, f'{item}: {len(plates)} plates')
     save(index, 'Library scans: done')
