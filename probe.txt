@@ -115,3 +115,4 @@ Gould, The Birds of New Guinea | search 'identifier:birdsnewguineaa*': 5 found
   birdsnewguineaa2goul | v.2 (1875-1888) | pages 248 | text 65 | plates 59 | blank 120 | other 1
   birdsnewguineaa3goul | v.3 (1875-1888) | pages 304 | text 84 | plates 72 | blank 142 | other 2
   birdsnewguineaa4goul | v.4 (1875-1888) | pages 252 | text 68 | plates 59 | blank 119 | other 2
+  birdsnewguineaa5goul | v.5 (1875-1888) | pages 316 | text 92 | plates 75 | blank 144 | other 2
