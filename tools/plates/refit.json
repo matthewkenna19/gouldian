@@ -4,8 +4,8 @@
  "threads": 4,
  "minutes": 320,
  "first": [
-  "ge",
   "ma",
+  "ge",
   "mo",
   "gb",
   "ga",
@@ -20,5 +20,5 @@
   "bu",
   "gy"
  ],
- "run": 2
+ "run": 3
 }
