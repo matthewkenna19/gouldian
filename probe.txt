@@ -8,3 +8,4 @@
   planchesenlumin02mart | t.2 | pages 216 | text 2 | plates 120 | blank 81 | other 9
   planchesenlumin03mart | t.3 | pages 216 | text 0 | plates 102 | blank 104 | other 6
   planchesenlumin04mart | t.4 | pages 216 | text 1 | plates 106 | blank 94 | other 11
+  planchesenlumin05mart | t.5 | pages 216 | text 1 | plates 105 | blank 100 | other 6
