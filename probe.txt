@@ -148,3 +148,4 @@ Gould, The Birds of Asia | search 'title:(birds of Asia) AND creator:(Gould)': 1
   BirdsAsiaJohnGoIVGoul | v.4 (1850-1883) | pages 304 | text 81 | plates 216 | blank 0 | other 3
   BirdsAsiaJohnGoVGoul | v.5 (1850-1883) | pages 348 | text 101 | plates 241 | blank 0 | other 3
   BirdsAsiaJohnGoVIGoul | v.6 (1850-1883) | pages 316 | text 91 | plates 75 | blank 144 | other 2
+  BirdsAsiaJohnGoVIIGoul | v.7 (1850-1883) | pages 300 | text 105 | plates 71 | blank 119 | other 1
