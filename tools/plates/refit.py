@@ -6,6 +6,7 @@
 #   - its lettering read (the bird's name is printed under every plate), as a direct check on which bird it shows.
 # Results go to the branch "plates-archive":  fit/<tag>/<item>_<n>.jpg  (long side at most 640 px)  and  fit.json.
 import os, sys, re, io, json, time, subprocess, urllib.request, urllib.error
+os.environ['OMP_THREAD_LIMIT'] = '1'          # the text reader must not start several threads of its own in each of ours
 import numpy as np, cv2
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
@@ -133,7 +134,7 @@ def main():
             except Exception as e: print('failed on', job, str(e)[:120], flush=True); return f'{job[1]}_{job[2]}', None
         for key, rec in ex.map(safe, jobs):
             fit[key] = rec or {'fail': 1, 'v': 3}; done += 1
-            if done % 300 == 0: save(fit, f'Plates cut to the artwork, lettering read: {done} of {len(jobs)}'); print(done, f'{time.time() - t0:.0f} s', flush=True)
+            if done % 150 == 0: save(fit, f'Plates cut to the artwork, lettering read: {done} of {len(jobs)}'); print(done, f'{time.time() - t0:.0f} s', flush=True)
             if time.time() - t0 > CFG.get('minutes', 300) * 60: break
     save(fit, f'Plates cut to the artwork, lettering read: {done} done')
 
