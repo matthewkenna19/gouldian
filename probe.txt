@@ -228,3 +228,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   gamebirdsofindia03hume: left alone, the library does not mark it as out of copyright (Not in copyright. The BHL knows of no copyright restrictions on this item.)
   historyofbirdso01bree: left alone, the library does not mark it as out of copyright (Not in copyright. The BHL knows of no copyright restrictions on this item.)
   historybirdsEurIIBree | v.2 (1860) | pages 342 | text 200 | plates 46 | blank 90 | other 3
+  historybirdsEurIIIBree | v.3 (1862) | pages 384 | text 247 | plates 48 | blank 83 | other 3
