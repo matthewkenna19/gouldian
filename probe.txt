@@ -174,3 +174,4 @@ Gould, Trochilidae | search 'title:(Trochilidae) AND creator:(Gould)': 13 found
   monographTrochi2Goul | v.2 | pages 320 | text 85 | plates 77 | blank 152 | other 3
   monographTrochi3Goul | v.3 | pages 362 | text 108 | plates 95 | blank 143 | other 14
   monographTrochi4Goul | v.4 | pages 340 | text 95 | plates 85 | blank 152 | other 4
+  monographTrochi5Goul | v.5 | pages 326 | text 84 | plates 80 | blank 156 | other 2
