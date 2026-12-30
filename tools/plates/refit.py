@@ -127,6 +127,10 @@ def main():
         if CFG.get('items') and item not in CFG['items']: continue
         for p in it.get('plates', [])[:CFG.get('limit', 10 ** 6)]:
             if fit.get(f"{item}_{p['n']}", {}).get('v') != 3: jobs.append((it['tag'], item, p['n']))
+    kp = os.path.join(HERE, 'refit_keys.json')
+    if os.path.exists(kp) and CFG.get('keys'):                  # do the plates that are shown in the app first; the rest on a later run
+        want = json.load(open(kp)); rank = {k: i for i, k in enumerate(want.get('first', []) + (want.get('then', []) if CFG['keys'] == 'all' else []))}
+        jobs = sorted([j for j in jobs if f'{j[1]}_{j[2]}' in rank], key=lambda j: rank[f'{j[1]}_{j[2]}'])
     print('plates to do:', len(jobs), flush=True); t0 = time.time(); done = 0
     with ThreadPoolExecutor(CFG.get('threads', 4)) as ex:
         def safe(job):
