@@ -96,3 +96,23 @@ Gould, The Birds of Great Britain | search 'identifier:birdsgreatbrita*': 14 fou
       leaf 0 is a plate | matched to [] 
       leaf 1 is a plate | matched to [] 
     plates matched to a bird 0 | not matched 2
+  birdsgreatbrita2goul | The birds of Great Britain | v.2 (1873) | files: *_chocr.html.gz, *_djvu.txt, *_djvu.xml, *_hocr.html, *_hocr_pageindex.json.gz, *_hocr_searchtext.txt.gz, *_jp2.zip, *_scandata.xml
+    text from searchtext: 2133 pages
+    pages with only a few words (possible plates): 1073
+      leaf 0 | eeecee || next: - : 1 : : Bp RB SRRE EP aH ERE E ESE BERR REO ORE EAR ESS ESESEr ESE! 
+      leaf 2 | “i || next: J RHEE ee OE RT OREN RR ESKER
+      leaf 3 | J RHEE ee OE RT OREN RR ESKER || next: iatahidsilebaidblatatautalal
+      leaf 4 | iatahidsilebaidblatatautalal || next: 1 0 BE
+      leaf 5 | 1 0 BE || next: Lbobshebslslehabibedololalalalelebolal
+      leaf 6 | Lbobshebslslehabibedololalalalelebolal || next: eb be er es es
+      leaf 7 | eb be er es es || next: PW fs nv ny FD PB FPPC Pw
+      leaf 8 | PW fs nv ny FD PB FPPC Pw || next: > WW ee LP ef fo ann
+      leaf 9 | > WW ee LP ef fo ann || next: =>
+      leaf 10 | => || next: telat tate ta teiscatale alk aetelodalataletaiolatelataialalsisleiee I
+      leaf 11 | telat tate ta teiscatale alk aetelodalataletaiolatelataialalsisleiee Iolite internet || next: 1-7 nm em Pm Re A Be me PB |
+      leaf 12 | 1-7 nm em Pm Re A Be me PB | || next: sie lenient eee et enieaittd
+      leaf 13 | sie lenient eee et enieaittd || next: & & a ra £ le t f £ B¢ ® e iE o£ £ & & L £ th 5 = e 1 , ie PA £e & c h
+      leaf 14 | & & a ra £ le t f £ B¢ ® e iE o£ £ & & L £ th 5 = e 1 , ie PA £e & c he io ba @ £ Ly i, Ee || next:  
+  page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
+      leaf 0 is a plate | matched to [] 
+    plates matched to a bird 0 | not matched 1
