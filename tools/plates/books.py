@@ -17,6 +17,8 @@ SCI = {w[2].lower(): w[0] for w in WORLD}
 norm = lambda s: re.sub(r'[^a-z]', '', s.lower().replace('gray', 'grey'))
 ENG = {}
 for w in WORLD: ENG.setdefault(norm(w[1]), w[0])
+# old British names for the British and European books ("Kestrel" is the Eurasian Kestrel there)
+BRIT = {norm(k): ENG[norm(v)] for k, v in json.load(open(os.path.join(HERE, 'british_names.json'))).items() if norm(v) in ENG}
 BINOM = re.compile(r'\b([A-Z][a-z]{2,})[ _]([a-z]{3,}(?:-[a-z]+)?)\b')
 STOP = {'the', 'and', 'from', 'with', 'plate', 'birds', 'bird', 'gould', 'john', 'vol', 'volume', 'file', 'page', 'illustration', 'male', 'female', 'adult', 'young', 'history', 'natural', 'monograph', 'british', 'europe', 'asia', 'australia', 'guinea', 'himalaya', 'planches', 'tab', 'fig'}
 gcache = {}
@@ -71,33 +73,60 @@ def files(cat):
         if not ii: continue
         em = ii.get('extmetadata') or {}; g = lambda k: fp.strip((em.get(k) or {}).get('value') or '')
         out.append({'t': p['title'][5:], 'w': ii.get('width', 0), 'h': ii.get('height', 0), 'mime': ii.get('mime', ''), 'thumb': ii.get('thumburl') or '', 'date': g('DateTimeOriginal'),
-                    'artist': g('Artist')[:60], 'lic': g('LicenseShortName'), 'desc': (g('ObjectName') + ' ' + g('ImageDescription'))[:400], 'cats': [c['title'][9:] for c in p.get('categories', [])]})
+                    'artist': g('Artist')[:60], 'lic': g('LicenseShortName'), 'desc': (g('ObjectName') + ' . ' + g('ImageDescription'))[:3000], 'cats': [c['title'][9:] for c in p.get('categories', [])]})
     return out
 
-def birds_of(f, own):
+def english(text, british):
+    """checklist codes for English bird names found as whole phrases in a short text"""
+    out = []
+    for part in re.split(r'\s+-\s+|[.,;:()\[\]]|\band\b|&|\bor\b', text):
+        k = norm(part)
+        if len(k) < 4: continue
+        if k in ENG: out.append(ENG[k])
+        elif british and k in BRIT: out.append(BRIT[k])
+    return out
+
+def latin(text, limit=5):
+    """checklist codes for scientific names in a text; capitals are ignored (old titles and page text often print them in capitals)"""
+    out = []; seen = set()
+    for m in re.finditer(r'\b([A-Za-z]{3,})[ _]([A-Za-z]{4,}(?:-[a-z]+)?)\b', text):
+        g, e = m.group(1), m.group(2)
+        if not (g[0].isupper()) or g.lower() in STOP or e.lower() in STOP: continue
+        nm = g.capitalize() + ' ' + e.lower()
+        if nm in seen: continue
+        if len(seen) >= limit: break
+        seen.add(nm); code = gbif_code(nm)
+        if code: out.append(code)
+        if len(out) >= 3: break
+    return out
+
+def birds_of(f, own, british=False):
     """checklist codes of the birds on this plate, and how they were found"""
     codes = []; how = ''
     for c in f['cats']:
         if c in own: continue
-        base = re.sub(r'\s*\((illustrations|drawings|paintings|in art|museum specimens|captive)\)$', '', c).strip()
+        base = re.sub(r'\s*\((illustrations|drawings|paintings|in art|museum specimens|captive|historical images)\)$', '', c).strip()
         if base.lower() in SCI: codes.append(SCI[base.lower()]); how = how or 'category'
         elif re.fullmatch(r'[A-Z][a-z]+ [a-z-]+', base):
             code = gbif_code(base)
             if code: codes.append(code); how = how or 'category, old name'
+    title = re.sub(r'\.(jpe?g|png|tiff?|gif)$', '', f['t'], flags=re.I)
+    plain = re.sub(r'\(\d{6,}\)|BHL\d+|\b\d+\b|John Gould|Gould|Morris|Buffon|Martinet|Dresser|improved|cropped|plate|\bpl\.|\bvol\.?|The Birds of [A-Z][a-z]+( Britain)?|birds of Europe|A history of British birds', ' ', title, flags=re.I)
     if not codes:
-        seen = set()
-        for m in BINOM.finditer(re.sub(r'\.(jpe?g|png|tiff?|gif)$', '', f['t'], flags=re.I) + ' . ' + f['desc']):
-            nm = f'{m.group(1)} {m.group(2)}'
-            if m.group(1).lower() in STOP or m.group(2) in STOP or nm in seen or len(seen) >= 6: continue
-            seen.add(nm); code = gbif_code(nm)
-            if code: codes.append(code); how = how or 'name in title'
-            if len(codes) >= 3: break
+        codes = latin(plain); how = 'name in title' if codes else how
     if not codes:
-        t = re.sub(r'\.(jpe?g|png|tiff?|gif)$', '', f['t'], flags=re.I); t = re.sub(r'\(.*?\)|\d+|Gould|Morris|Buffon|Martinet|plate|pl\.|vol\.?', ' ', t, flags=re.I)
-        for part in re.split(r'\s+-\s+|,|;|\band\b|&', t):
-            k = norm(part)
-            if len(k) >= 5 and k in ENG: codes.append(ENG[k]); how = how or 'English name'
-    return list(dict.fromkeys(codes)), how
+        codes = english(plain, british); how = 'English name in title' if codes else how
+    if not codes:
+        # scans from the Internet Archive carry the printed page's words: the plate's own caption follows "Text Appearing After Image"
+        d = f.get('desc') or ''; m = re.search(r'Text Appearing After Image:\s*(.{0,260})', d, flags=re.S); after = m.group(1) if m else ''
+        m = re.search(r'Text Appearing Before Image:\s*(.*?)(?:Text Appearing After Image:|$)', d, flags=re.S); before = (m.group(1) if m else '')[-220:]
+        for text, label in ((after, 'caption on the page'), (before, 'text before the plate')):
+            if not text or codes: continue
+            codes = latin(text, 6) or english(text.title(), british); how = label if codes else how
+        if not codes:
+            head = d.split('Identifier:')[0][:300]
+            codes = latin(head) or english(head, british); how = 'description' if codes else how
+    return list(dict.fromkeys(codes))[:3], how
 
 def git(*a, check=True): return subprocess.run(['git', '-C', OUT] + list(a), check=check, capture_output=True, text=True)
 def save(index, note):
@@ -108,42 +137,49 @@ def save(index, note):
 
 def main():
     ip = os.path.join(OUT, 'index.json'); index = json.load(open(ip)) if os.path.exists(ip) else {'works': {}, 'files': {}}
-    if index.get('v') != CFG.get('v', 1): index = {'v': CFG.get('v', 1), 'works': {}, 'files': {}}
+    index.setdefault('seen', {}); PASS = CFG.get('pass', 2)
     print('Wikimedia Commons answered:', (fp.api(action='query', meta='siteinfo').get('query', {}).get('general', {}) or {}).get('sitename'), flush=True)
     for wk in CFG['works']:
-        tag = wk['tag']
-        if index['works'].get(tag, {}).get('done'): continue
+        tag = wk['tag']; brit = bool(wk.get('british'))
+        if index['works'].get(tag, {}).get('pass') == PASS: continue
         os.makedirs(os.path.join(OUT, 'bk', tag), exist_ok=True); os.makedirs(os.path.join(OUT, 'un', tag), exist_ok=True)
         cats = list(wk['cats']); own = set(cats); i = 0
         while i < len(cats) and len(cats) < 60:            # the work's own sub-folders (volumes, editions), two levels down
             if i < 12:
-                for s in subcats(cats[i]):
-                    if s not in own and not re.fullmatch(r'[A-Z][a-z]+( [a-z-]+)?( \(.*\))?', s): own.add(s); cats.append(s)
+                for s_ in subcats(cats[i]):
+                    if s_ not in own and not re.fullmatch(r'[A-Z][a-z]+( [a-z-]+)?( \(.*\))?', s_): own.add(s_); cats.append(s_)
             i += 1
-        seen = {}; n_files = 0
+        seen = {}
         for c in cats:
             for f in files(c):
-                n_files += 1
                 if f['t'] not in seen: seen[f['t']] = f
-        st = {'name': wk['name'], 'total': wk['total'], 'cats': cats, 'files': len(seen), 'plates': 0, 'matched': 0, 'unmatched': 0}
+        known = set(index['seen'].get(tag, [])); st = {'name': wk['name'], 'total': wk['total'], 'cats': cats, 'files': len(seen), 'plates': 0, 'matched': 0, 'unmatched': 0}
         print(f"{wk['name']}: {len(cats)} folders, {len(seen)} files", flush=True)
         for t, f in seen.items():
+            old = index['files'].get(t); fid = hashlib.sha1(t.encode()).hexdigest()[:10]
+            if old and old.get('codes') and os.path.exists(os.path.join(OUT, 'bk', tag, fid + '.jpg')): st['plates'] += 1; st['matched'] += 1; continue
+            if not old and t in known: continue                                  # looked at before: a page of text or a plain print
             if f['mime'] not in ('image/jpeg', 'image/png', 'image/tiff', 'image/gif') or not f['thumb'] or min(f['w'], f['h']) < 400: continue
+            codes, how = birds_of(f, own, brit)
+            if old and not codes: st['plates'] += 1; st['unmatched'] += 1; old['desc'] = f['desc'][:400]; continue      # still not matched: nothing to fetch
             im = fp.get_image(f['thumb'])
             if im is None: continue
-            q = fp.look(im)
-            if q['ink'] < 0.012 or q['texty'] > 7.5 or not q['coloured']: continue       # a page of text, a blank or a plain print: not a plate
-            st['plates'] += 1; codes, how = birds_of(f, own); fid = hashlib.sha1(t.encode()).hexdigest()[:10]
-            rec = {'tag': tag, 'id': fid, 'codes': codes, 'how': how, 'y': fp.year_of(f), 'a': f['artist'], 'ow': f['w'], 'oh': f['h'], 'cats': [c for c in f['cats'] if c not in own][:5], 'desc': f['desc'][:140]}
+            if not old:
+                q = fp.look(im)
+                if q['ink'] < 0.012 or q['texty'] > 7.5 or not q['coloured']: continue
+            st['plates'] += 1
+            rec = {'tag': tag, 'id': fid, 'codes': codes, 'how': how, 'y': fp.year_of(f), 'a': f['artist'], 'ow': f['w'], 'oh': f['h'], 'cats': [c for c in f['cats'] if c not in own][:5], 'desc': f['desc'][:400]}
             im = fp.trim(im); w, h = im.size
             if codes:
                 nh = min(480, h); nw = round(w * nh / h)
                 if nw > 760: nw = 760; nh = round(h * nw / w)
                 im.resize((nw, nh), Image.LANCZOS).save(os.path.join(OUT, 'bk', tag, fid + '.jpg'), quality=82, optimize=True); rec['w'] = nw; rec['h'] = nh; st['matched'] += 1
+                un = os.path.join(OUT, 'un', tag, fid + '.jpg')
+                if os.path.exists(un): os.remove(un)
             else:
                 nh = min(220, h); im.resize((round(w * nh / h), nh), Image.LANCZOS).save(os.path.join(OUT, 'un', tag, fid + '.jpg'), quality=70); st['unmatched'] += 1
             index['files'][t] = rec
-        st['done'] = True; index['works'][tag] = st
+        st['pass'] = PASS; st['done'] = True; index['works'][tag] = st; index['seen'][tag] = sorted(seen)
         print(f"  plates {st['plates']} | matched to a bird {st['matched']} | not matched {st['unmatched']} | the work has {wk['total']}", flush=True)
         save(index, f"{wk['name']}: {st['matched']} plates matched")
     print('finished:', {t: [w['plates'], w['matched']] for t, w in index['works'].items()}, flush=True)
