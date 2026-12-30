@@ -23,3 +23,4 @@
   birdsaustralia7math | v.7 (1918-1919) | pages 616 | text 440 | plates 48 | blank 124 | other 0
   birdsaustralia8math | v.8 (1919-1920);suppl.1 (1920) | pages 522 | text 279 | plates 32 | blank 207 | other 0
   birdsaustralia9math | v.9 (1921-1922) | pages 652 | text 441 | plates 56 | blank 151 | other 0
+  birdsaustralia10math | v.10 (1922-1923);suppl.2 (1923) | pages 606 | text 408 | plates 39 | blank 155 | other 0
