@@ -143,3 +143,4 @@ Gould, The Birds of Asia | search 'title:(birds of Asia) AND creator:(Gould)': 1
     BirdsAsiaJohnGoVIIGoul | Birds of Asia / by John Gould | v.7 (1850-1883) | 1850
     birdsofasiaillus0000john | Birds of Asia. Illustrations from the lithographs of John Go | None | 1969
   BirdsAsiaJohnGoIGoul | v.1 (1850-1883) | pages 336 | text 107 | plates 222 | blank 0 | other 4
+  BirdsAsiaJohnGoIIGoul | v.2 (1850-1883) | pages 316 | text 83 | plates 226 | blank 0 | other 3
