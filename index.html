@@ -208,7 +208,7 @@ textarea{min-height:92px;resize:vertical}
 </style>
 
 <script>
-const BUILD = "20261230-005819";
+const BUILD = "20261230-011011";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -549,9 +549,9 @@ function mapCard(code) {
 
 /* Calls: several short MP3 clips are packed in one file; the clip's bytes are cut out and played with Web Audio. */
 function callBlock(code) {
-  const hit = callOf(code); if (!hit) return ''; const s = hit.s;
+  const hit = callOf(code); if (!hit) return '';
   const playing = callAudio && callAudio.code === code;
-  return `<div class="row" style="align-items:center"><button class="btn" id="callbtn" data-act="playCall" data-c="${esc(code)}">${playing ? '■ Stop' : '▶ Play call'}</button><span class="note" style="margin:0;flex:1;min-width:120px">${esc(s[3])} · iNaturalist</span></div>
+  return `<div class="row" style="align-items:center"><button class="btn" id="callbtn" data-act="playCall" data-c="${esc(code)}">${playing ? '■ Stop' : '▶ Play call'}</button><span class="note" style="margin:0;flex:1;min-width:120px">${esc(hit.credit)} · iNaturalist</span></div>
   <p class="note">A clip of up to ten seconds. On an iPhone, sound plays only with silent mode off.</p>`;
 }
 function stopCall(ended) {
@@ -559,7 +559,7 @@ function stopCall(ended) {
   const b = $('#callbtn'); if (b) { b.disabled = false; b.textContent = '▶ Play call'; }
 }
 async function playCall(code) {
-  const hit = callOf(code); if (!hit) return; const s = hit.s, pk = hit.kind + s[0];
+  const hit = callOf(code); if (!hit) return;
   if (callAudio) { const same = callAudio.code === code; stopCall(); if (same) return; }
   const label = txt => { const b = $('#callbtn'); if (b && b.dataset.c === code) { b.disabled = txt === 'Loading…'; b.textContent = txt; } };
   try {
@@ -567,9 +567,9 @@ async function playCall(code) {
     if (!callCtx) callCtx = new AC();
     if (callCtx.state === 'suspended') callCtx.resume();
     label('Loading…');
-    let buf = packCache.get(pk);
-    if (!buf) { buf = await fetch(mUrl(hit.kind, s[0] + '.bin')).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); packCache.clear(); packCache.set(pk, buf); }
-    const audio = await new Promise((res, rej) => callCtx.decodeAudioData(buf.slice(s[1], s[1] + s[2]), res, rej));
+    let buf = packCache.get(hit.key);
+    if (!buf) { buf = await fetch(hit.url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); packCache.clear(); packCache.set(hit.key, buf); }
+    const audio = await new Promise((res, rej) => callCtx.decodeAudioData(hit.cut(buf), res, rej));
     const src = callCtx.createBufferSource(); src.buffer = audio; src.connect(callCtx.destination);
     src.onended = () => { if (callAudio && callAudio.src === src) stopCall(true); };
     callAudio = { src, code }; src.start(); label('■ Stop');
@@ -585,14 +585,24 @@ async function loadWorldMedia() {
   catch (e) { wmState = 'failed'; }
 }
 function worldPhotoList(code) {
-  let p = WM && WM.p[code]; if (!p) return [];
-  if (!Array.isArray(p[0])) p = [p];
-  return p.map(x => ({ label: 'Photo', credit: x[5], obs: 0, a: x[3] / x[4], css: spriteCss(`wp/${x[0]}.jpg`, WM.s[0], WM.s[1], x[1], x[2], x[3], x[4]) }));
+  const out = []; if (!WM) return out;
+  let p = WM.p[code];
+  if (p && WM.pv === 2) {   /* one file per photo: wp/<code>-<n>.jpg, WM.ph px tall; then male, female and juvenile from wx/ */
+    p.forEach((x, i) => out.push({ label: 'Photo', credit: x[1], obs: 0, a: x[0] / WM.ph, css: spriteCss(`wp/${code}-${i}.jpg`, x[0], WM.ph, 0, 0, x[0], WM.ph) }));
+  } else if (p) {
+    if (!Array.isArray(p[0])) p = [p];
+    p.forEach(x => out.push({ label: 'Photo', credit: x[5], obs: 0, a: x[3] / x[4], css: spriteCss(`wp/${x[0]}.jpg`, WM.s[0], WM.s[1], x[1], x[2], x[3], x[4]) }));
+  }
+  const x = WM.x && WM.x[code];
+  if (x) for (const [k, label] of [['m', 'Male'], ['f', 'Female'], ['j', 'Juvenile']]) if (x[k]) out.push({ label, credit: x[k][1], obs: x[k][2], a: x[k][0] / 288, css: spriteCss(`wx/${code}-${k}.jpg`, x[k][0], 288, 0, 0, x[k][0], 288) });
+  return out;
 }
-/* a bird's call: the Australian set is in media.json (packs c/), the rest of the world in wmedia.json (packs wc/) */
+/* a bird's call: the Australian set is in media.json (six clips to a pack in c/), the rest of the world in wmedia.json (one file each in wc/) */
 function callOf(code) {
-  const a = MEDIA && MEDIA.snd.m[code]; if (a) return { s: a, kind: 'c' };
-  const w = WM && WM.snd && WM.snd[code]; return w ? { s: w, kind: 'wc' } : null;
+  const a = MEDIA && MEDIA.snd.m[code];
+  if (a) return { credit: a[3], key: 'c' + a[0], url: mUrl('c', a[0] + '.bin'), cut: b => b.slice(a[1], a[1] + a[2]) };
+  const w = WM && WM.snd && WM.snd[code];
+  return w ? { credit: w[0], key: 'wc' + code, url: mUrl('wc', code + '.mp3'), cut: b => b.slice(0) } : null;
 }
 /* World sighting grid: 256 x 128 cells of 1.4 degrees, stored as "x0.y0.w.h." then runs of (level, two base-36 digits of length). */
 function worldMapCard(code) {
@@ -852,6 +862,7 @@ function viewGuide() {
     <button class="chip" data-act="guideScope" data-s="au" aria-pressed="${!world}">Australian birds</button>
     <button class="chip" data-act="guideScope" data-s="world" aria-pressed="${world}">World</button>
   </div>
+  ${world ? `<div class="row"><select data-in="guideCountry" id="g-country" aria-label="Birds of one country" class="grow"><option value="">Birds of one country…</option></select></div>` : ''}
   ${world ? `<div class="chips" id="g-wreg" role="group" aria-label="Region">${[['', 'All regions'], ...REGIONS.map((n, i) => [String(i), n])].map(([k, l]) => `<button class="chip" data-act="guideWreg" data-r="${k}" aria-pressed="${g.wreg === k}">${esc(l)}</button>`).join('')}</div>
   <div class="row">
     ${sel('g-whab', 'guideWhab', 'Any main habitat', BB.habOpts.map(h => [h, h]), g.whab)}
@@ -931,13 +942,13 @@ function viewBird(code) {
     + (sim.length ? `<div class="sec stack"><h3>Similar birds</h3><div class="list">${sim.map(o => birdRow(o.c)).join('')}</div></div>` : '');
   } else {
     const acc = ui.accounts[code];
-    body = (t ? card('Size', facts(P.size)) + card('Where it lives', worldMapCard(code) + facts(regionFact(code) + P.where)) + card('Diet and behaviour', facts(P.beh)) + card('Breeding', facts(P.breed)) + card('Movement', facts(P.move))
-      : card('Where it lives', worldMapCard(code)) + `<div class="card"><p class="note">${traitState === 'loading' ? 'Loading trait data…' : traitState === 'failed' ? 'The trait data did not load. Reload the page to try again.' : 'BIRDBASE has no record matched to this species, which is usually a recent split.'}</p></div>`)
+    body = (t ? card('Size', facts(P.size)) + card('Where it lives', worldMapCard(code) + facts(regionFact(code) + P.where)) + card('Diet and behaviour', facts(P.beh)) + card('Breeding', facts(P.breed)) + card('Movement', facts(P.move)) + card('Call', call)
+      : card('Where it lives', worldMapCard(code)) + card('Call', call) + `<div class="card"><p class="note">${traitState === 'loading' ? 'Loading trait data…' : traitState === 'failed' ? 'The trait data did not load. Reload the page to try again.' : 'BIRDBASE has no record matched to this species, which is usually a recent split.'}</p></div>`)
     + (acc ? `<div class="card stack sec"><h3>Description</h3>
       ${[['Field marks', acc.id], ['Range', acc.range], ['Habitat', acc.habitat], ['Behaviour', acc.behaviour], ['Diet', acc.diet], ['Breeding', acc.breeding], ['Call', acc.call]].filter(x => x[1]).map(([k, v]) => `<p><b>${k}.</b> ${esc(v)}</p>`).join('')}
       <div class="chips wrapc">${acc.size_cm ? `<span class="tag plain">${esc(acc.size_cm)} cm</span>` : ''}</div>
       <p class="note">Written by Claude just now from general knowledge. Check it against a field guide.</p></div>`
-      : `<div class="card stack sec"><h3>Description</h3><p>Field marks, Gould's plates and calls cover ${AU.length} Australian birds so far. Other species have a photo and a sighting map where one was found.</p>
+      : `<div class="card stack sec"><h3>Description</h3><p>Written field marks cover ${AU.length} Australian birds so far. Other species have photos, a sighting map and, where one was found, a call and an old plate.</p>
       ${caps.sample ? `<div><button class="btn" data-act="askAccount" data-c="${esc(code)}" ${ui.accountBusy === code ? 'disabled' : ''}>${ui.accountBusy === code ? 'Claude is writing…' : 'Ask Claude for a short description'}</button></div>` : ''}</div>`);
   }
   return `<div class="wrap">
@@ -1226,6 +1237,7 @@ function render() {
   if (r.name === 'guide') guideResults();
   if (r.name === 'identify') identResults();
   if (r.name === 'session') sessionParts();
+  if (r.name === 'guide' && $('#g-country')) loadNearExtras().then(() => { const el = $('#g-country'); if (el && el.options.length < 3) el.innerHTML = countryOptions().replace('A point on the map', 'Birds of one country…'); });
   if (r.name === 'near') { nearMount(); if ((near.lat != null || near.country) && near.status === 'idle') loadNear(); else nearPaint(); }
   const tab = TABS.includes(r.name) ? r.name : r.name === 'list' ? 'lists' : r.name === 'trip' ? 'session' : ui.lastTab;
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -1666,6 +1678,7 @@ const ACT = {
 const IN = {
   nearMonth(el) { near.month = +el.value; loadNear(); },
   nearCountry(el) { setCountry(el.value); },
+  guideCountry(el) { if (el.value) { const c = el.value; el.value = ''; setCountry(c).then(() => nav('near')); } },
   nearQ(el) { near.q = el.value; nearPaint(); },
   restoreFile(el) { const f = el.files && el.files[0]; if (!f) return; f.text().then(restoreFrom, () => toast('That file could not be read.')); },
   guideQ(el) { ui.guide.q = el.value; guideResults(); },
