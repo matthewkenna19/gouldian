@@ -193,3 +193,9 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   mobot31753003757637 | v.2 (1899-1902) | pages 436 | text 217 | plates 90 | blank 0 | other 125
   monographpittid00goul | pt.1-2 (1880-1881) | pages 76 | text 28 | plates 10 | blank 33 | other 2
   monographtetrao00elli | None | pages 138 | text 51 | plates 26 | blank 54 | other 3
+  monographpheasa1Beeb: left alone, the library does not mark it as out of copyright (Not in copyright)
+  monographpheasa2Beeb: left alone, the library does not mark it as out of copyright (Not in copyright)
+  monographpheasa3Beeb: left alone, the library does not mark it as out of copyright (Not in copyright)
+  monographpheasa4Beeb: left alone, the library does not mark it as out of copyright (Not in copyright)
+  Exoticornitholo00Scla: left alone, the library does not mark it as out of copyright (Not in copyright)
+  AviumspeciesnovISpix | t.1 (1838) | pages 326 | text 3 | plates 104 | blank 215 | other 1
