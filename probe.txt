@@ -9,3 +9,48 @@
   monographtrogon4goul | pt.4 (1875) | pages 60 | text 36 | plates 11 | blank 0 | other 10
   monographtrogon00goul | None | pages 174 | text 45 | plates 37 | blank 88 | other 0
   monographodonto00goul | None | pages 164 | text 60 | plates 32 | blank 66 | other 2
+Morris, A History of British Birds | search 'title:(history of British birds) AND creator:(Morris)': 43 found
+    ahistorybritish04morrgoog | A history of British birds | None | 1855
+    naturalhistoryof11853morr | A natural history of the nests and eggs of British birds | v.1 (1853) | 1853
+    nathisteggs02morrrich | A natural history of the nests and eggs of British birds | 2 | 1896
+    historyofbritish01morrrich | A history of British birds | 1 | 1851
+    historyofbritish02morr_0 | A history of British birds / by the Rev. F. O. Morris | 2 | 1862
+    historyofbritish05morr | A history of British birds / by the Rev. F. O. Morris | 5 | 1862
+    historyofbri318511867morr | A history of British birds | v.3 [1863-1866?] | 1863
+    historyofbritish0001morr | A history of British birds | 1 | 1903
+    historyofbritish06morr | A history of British birds | v.6 [1863-1866?] | 1863
+    nathistnests02morrrich | A natural history of the nests and eggs of British birds | 2 | 1870
+    historyofbritish01morr_0 | A history of British birds / by the Rev. F. O. Morris | 1 | 1862
+    historyofbritish07morr_0 | A history of British birds / by the Rev. F. O. Morris | 7 | 1862
+    historyofbritish04morrrich | A history of British birds | 4 | 1851
+    historyofbritish04morr | A history of British birds / by the Rev. F. O. Morris | 4 | 1862
+    b28126932 | A natural history of the nests and eggs of British birds | None | 1875
+    historyofbritish06morrrich | A history of British birds | 6 | 1851
+    ahistorybritish05morrgoog | A history of British birds | None | 1857
+    ahistorybritish01morrgoog | A history of British birds | None | 1852
+    ahistorybritish02morrgoog | A history of British birds | None | 1856
+    nathistnests03morrrich | A natural history of the nests and eggs of British birds | 3 | 1870
+    naturalhistoryof03morrrich | A natural history of the nests and eggs of British birds | 3 | 1892
+    naturalhistoryof02morrrich | A natural history of the nests and eggs of British birds | 2 | 1892
+    historyofbritish05morrrich | A history of British birds | 5 | 1851
+    historyofbritish08morrrich | A history of British birds | 8 | 1851
+    ahistorybritish00morrgoog | A history of British birds | None | 1870
+    naturalhistoryof0001fran | A natural history of the nests and eggs of british birds VI  | 1 | 1896
+    nathistnests01morrrich | A natural history of the nests and eggs of British birds | 1 | 1870
+    nathisteggs03morrrich | A natural history of the nests and eggs of British birds | 3 | 1896
+    nathisteggs01morrrich | A natural history of the nests and eggs of British birds | 1 | 1896
+    ahistorybritish03morrgoog | A history of British birds | None | 1870
+    historyofbritish03morrrich | A history of British birds | 3 | 1851
+    historyofbritish06morr_0 | A history of British birds / by the Rev. F. O. Morris | 6 | 1862
+    historyofbritish07morrrich | A history of British birds | 7 | 1851
+    historyofbri518511867morr | A history of British birds | v.5 [1863-1866?] | 1863
+    historyofbritish02morrrich | A history of British birds | 2 | 1851
+    naturalhistoryof03morr | A natural history of the nests and eggs of British birds | 3 | 1853
+    historyofbritish03morr_0 | A history of British birds / by the Rev. F. O. Morris | 3 | 1862
+    historyofbritish01morr | A history of British birds | v.1 [1863-1866?] | 1863
+    historyofbritish02morr | A history of British birds | v.2 [1863-1866?] | 1863
+    historyofbritish08morr_0 | A history of British birds / by the Rev. F. O. Morris | 8 | 1862
+    historyofbritish4186morr | A History of British Birds | v.4[1863-1866?] | 1867
+    historyofbritish07morr | A history of British birds | v.7 [1863-1866?] | 1863
+    historyofbritish08morr | A history of British birds | v.8 [1863-1866?] | 1863
+  historyofbritish01morr | v.1 [1863-1866?] | pages 322 | text 224 | plates 48 | blank 37 | other 9
