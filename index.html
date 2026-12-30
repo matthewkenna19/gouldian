@@ -221,7 +221,7 @@ textarea{min-height:92px;resize:vertical}
 </style>
 
 <script>
-const BUILD = "20261230-041420";
+const BUILD = "20261230-051048";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -687,12 +687,13 @@ function commonsPlateList(code) {
 /* Plates found by the search of Wikimedia Commons (tools/plates): one file each, wq/<code>-<n>.jpg; WM.q[code] = [[width, height, caption, file title], ...] */
 function foundPlateList(code) {
   const ps = WM && WM.q && WM.q[code]; if (!ps) return [];
-  return ps.map((p, i) => ({ a: p[0] / p[1], cap: p[2] || 'Old plate', title: p[3] || '', css: spriteCss(`wq/${code}-${i}.jpg`, p[0], p[1], 0, 0, p[0], p[1]) }));
+  return ps.map((p, i) => ({ a: p[0] / p[1], cap: p[2] || 'Old plate', title: p[3] || '', css: spriteCss(`wq/${code}-${i}.jpg`, p[0], p[1], 0, 0, p[0], p[1]),
+    focus: p[4] ? { a: p[4][2] / p[4][3], css: spriteCss(`wq/${code}-${i}.jpg`, p[0], p[1], p[4][0], p[4][1], p[4][2], p[4][3]) } : null }));   /* p[4]: the part of the plate around the bird, for small tiles */
 }
 /* the first plate and the first photo of a bird, for the cards in the location list */
 function birdTiles(code) {
   const pl = plateList(code)[0], cl = pl ? null : (commonsPlateList(code)[0] || foundPlateList(code)[0]);
-  const plate = pl ? { a: pl.w / pl.h, css: pl.css } : cl ? { a: cl.a, css: cl.css } : null;
+  const plate = pl ? { a: pl.w / pl.h, css: pl.css } : cl ? (cl.focus || { a: cl.a, css: cl.css }) : null;
   const ph = curatedList(code)[0] || photoList(code)[0] || worldPhotoList(code)[0];
   return { plate, photo: ph ? { a: ph.a, css: ph.css } : null };
 }
