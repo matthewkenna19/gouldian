@@ -1,15 +1,127 @@
-{"mode": "collect", "minutes": 320, "works": [
- {"tag": "gb", "name": "Gould, The Birds of Great Britain", "items": ["birdsgreatbrita1goul", "birdsgreatbrita2goul", "birdsgreatbrita3goul", "birdsgreatbrita4goul", "birdsgreatbrita5goul"]},
- {"tag": "gr", "name": "Gould, Ramphastidae", "items": ["monographrampha00goula", "monographrampha00goul"]},
- {"tag": "go", "name": "Gould, Trogonidae", "items": ["monographtrogon1goula", "monographtrogon2goul", "monographtrogon3goul", "monographtrogon4goul", "monographtrogon00goul"]},
- {"tag": "gp", "name": "Gould, Odontophorinae", "items": ["monographodonto00goul"]},
- {"tag": "mo", "name": "Morris, A History of British Birds", "items": ["historyofbritish01morr", "historyofbritish02morr", "historyofbritish4186morr", "historyofbritish06morr", "historyofbritish07morr", "historyofbritish08morr", "historyofbritish04morr", "historyofbritish05morr"], "search": ["title:(history of British birds) AND creator:(Morris)"]},
- {"tag": "ge", "name": "Gould, The Birds of Europe", "items": ["birdsEuropeIGoul", "birdsEuropeIIGoul", "birdsEuropeIIIGoul", "birdsEuropeIVGoul", "birdsEuropeVGoul"]},
- {"tag": "ga", "name": "Gould, The Birds of Australia", "search": ["identifier:birdsAustralia*"], "take": "^birdsAustralia.*Goul$"},
- {"tag": "gn", "name": "Gould, The Birds of New Guinea", "search": ["identifier:birdsnewguineaa*"], "take": "^birdsnewguineaa\\dgoul$"},
- {"tag": "gs", "name": "Gould, The Birds of Asia", "search": ["identifier:BirdsAsia*", "title:(birds of Asia) AND creator:(Gould)"], "take": "^BirdsAsiaJohnGo.*Goul$"},
- {"tag": "gt", "name": "Gould, Trochilidae", "search": ["identifier:monographTrochi*", "title:(Trochilidae) AND creator:(Gould)"], "take": "^monographTrochi.*Goul$"},
- {"tag": "gh", "name": "Gould, A Century of Birds from the Himalaya Mountains", "search": ["title:(century of birds) AND creator:(Gould)"]},
- {"tag": "gy", "name": "Gould, A Synopsis of the Birds of Australia", "items": ["SynopsisBirdsAu00Goul"]},
- {"tag": "gz", "name": "Gould, Birds of the Beagle", "search": ["title:(zoology of the voyage) AND title:(Beagle) AND title:(birds)"]}
-]}
+{
+ "mode": "collect",
+ "minutes": 320,
+ "works": [
+  {
+   "tag": "gb",
+   "name": "Gould, The Birds of Great Britain",
+   "items": [
+    "birdsgreatbrita1goul",
+    "birdsgreatbrita2goul",
+    "birdsgreatbrita3goul",
+    "birdsgreatbrita4goul",
+    "birdsgreatbrita5goul"
+   ]
+  },
+  {
+   "tag": "gr",
+   "name": "Gould, Ramphastidae",
+   "items": [
+    "monographrampha00goula",
+    "monographrampha00goul"
+   ]
+  },
+  {
+   "tag": "go",
+   "name": "Gould, Trogonidae",
+   "items": [
+    "monographtrogon1goula",
+    "monographtrogon2goul",
+    "monographtrogon3goul",
+    "monographtrogon4goul",
+    "monographtrogon00goul"
+   ]
+  },
+  {
+   "tag": "gp",
+   "name": "Gould, Odontophorinae",
+   "items": [
+    "monographodonto00goul"
+   ]
+  },
+  {
+   "tag": "mo",
+   "name": "Morris, A History of British Birds",
+   "items": [
+    "historyofbritish01morr",
+    "historyofbritish02morr",
+    "historyofbritish4186morr",
+    "historyofbritish06morr",
+    "historyofbritish07morr",
+    "historyofbritish08morr",
+    "historyofbritish04morr",
+    "historyofbritish05morr"
+   ],
+   "search": [
+    "title:(history of British birds) AND creator:(Morris)"
+   ]
+  },
+  {
+   "tag": "ge",
+   "name": "Gould, The Birds of Europe",
+   "items": [
+    "birdsEuropeIGoul",
+    "birdsEuropeIIGoul",
+    "birdsEuropeIIIGoul",
+    "birdsEuropeIVGoul",
+    "birdsEuropeVGoul"
+   ]
+  },
+  {
+   "tag": "ga",
+   "name": "Gould, The Birds of Australia",
+   "search": [
+    "identifier:birdsAustralia*"
+   ],
+   "take": "^birdsAustralia.*Goul$"
+  },
+  {
+   "tag": "gn",
+   "name": "Gould, The Birds of New Guinea",
+   "search": [
+    "identifier:birdsnewguineaa*"
+   ],
+   "take": "^birdsnewguineaa\\dgoul$"
+  },
+  {
+   "tag": "gs",
+   "name": "Gould, The Birds of Asia",
+   "search": [
+    "identifier:BirdsAsia*",
+    "title:(birds of Asia) AND creator:(Gould)"
+   ],
+   "take": "^BirdsAsiaJohnGo.*Goul$"
+  },
+  {
+   "tag": "gt",
+   "name": "Gould, Trochilidae",
+   "search": [
+    "identifier:monographTrochi*",
+    "title:(Trochilidae) AND creator:(Gould)"
+   ],
+   "take": "^monographTrochi.*Goul$"
+  },
+  {
+   "tag": "gh",
+   "name": "Gould, A Century of Birds from the Himalaya Mountains",
+   "search": [
+    "title:(century of birds) AND creator:(Gould)"
+   ]
+  },
+  {
+   "tag": "gy",
+   "name": "Gould, A Synopsis of the Birds of Australia",
+   "items": [
+    "SynopsisBirdsAu00Goul"
+   ]
+  },
+  {
+   "tag": "gz",
+   "name": "Gould, Birds of the Beagle",
+   "search": [
+    "title:(zoology of the voyage) AND title:(Beagle) AND title:(birds)"
+   ]
+  }
+ ],
+ "run": 2
+}

@@ -10,6 +10,7 @@ import os, sys, re, io, json, time, subprocess, unicodedata, urllib.request, url
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import find_plates as fp          # picture checks and margin trimming
 from PIL import Image
+from concurrent.futures import ThreadPoolExecutor
 
 REPO = fp.REPO; OUT = os.path.join(REPO, 'out-archive'); CFG = json.load(open(os.path.join(HERE, 'archive.json')))
 UA = {'User-Agent': 'bird-guide build script (python-urllib)'}; notes = []
@@ -101,20 +102,29 @@ def main():
             if not md: note('  no such book:', item); continue
             text = pages_text(item, meta.get('files', []))
             if not text: note('  no page text for', item); index['items'][item] = {'tag': tag, 'done': True, 'pages': 0, 'kinds': '', 'heads': {}, 'plates': []}; continue
-            kinds = []; heads = {}; plates = []
+            kinds = [''] * len(text); heads = {}; plates = []; todo = []
             for n, t in enumerate(text):
-                k = kind_of(t)
-                if k == 'text': kinds.append('t'); heads[n] = t[:340]; continue
-                if n < 2 or n >= len(text) - 2: kinds.append('c'); continue          # covers
-                im = page_image(item, n)
-                if im is None: kinds.append('?'); continue
+                if kind_of(t) == 'text': kinds[n] = 't'; heads[n] = t[:340]
+                elif n < 2 or n >= len(text) - 2: kinds[n] = 'c'                      # covers
+                else: todo.append(n)
+            def see(n):
+                """looks at one page: blank, plate (saved) or something else"""
+                t = text[n]; im = page_image(item, n)
+                if im is None: return n, '?', None
                 q = fp.look(im)
-                if q['ink'] < 0.012: kinds.append('b'); continue                     # blank
-                if q['ink'] > 0.8 or q['texty'] > 7.5 or (not q['coloured'] and (q['ink'] < 0.02 or len(t.split()) >= 40)): kinds.append('o'); heads[n] = t[:340]; continue   # title page, plain print, endpaper
+                if q['ink'] < 0.012: return n, 'b', None
+                if q['ink'] > 0.8 or q['texty'] > 7.5 or (not q['coloured'] and (q['ink'] < 0.02 or len(t.split()) >= 40)): return n, 'o', None      # title page, plain print, endpaper
                 im = fp.trim(im); w, h = im.size; nh = min(480, h); nw = round(w * nh / h)
                 if nw > 760: nw = 760; nh = round(h * nw / w)
                 im.resize((nw, nh), Image.LANCZOS).save(os.path.join(OUT, 'ia', tag, f'{item}_{n}.jpg'), quality=82, optimize=True)
-                kinds.append('p' if q['coloured'] else 'u'); plates.append({'n': n, 'w': nw, 'h': nh, 'cap': t[:200], 'rich': round(q['rich'], 3), 'col': bool(q['coloured'])})   # 'u': little colour (a white bird on white paper, or a plain print): checked with the bird detector afterwards
+                # 'u': little colour (a white bird on white paper, or a plain print): checked with the bird detector afterwards
+                return n, ('p' if q['coloured'] else 'u'), {'n': n, 'w': nw, 'h': nh, 'cap': t[:200], 'rich': round(q['rich'], 3), 'col': bool(q['coloured'])}
+            with ThreadPoolExecutor(4) as ex:
+                for n, k, rec in ex.map(see, todo):
+                    kinds[n] = k
+                    if rec: plates.append(rec)
+                    elif k == 'o': heads[n] = text[n][:340]
+            plates.sort(key=lambda p: p['n'])
             index['items'][item] = {'tag': tag, 'title': str(md.get('title'))[:80], 'vol': str(md.get('volume')), 'year': str(md.get('year') or md.get('date')), 'pages': len(text), 'kinds': ''.join(kinds), 'heads': heads, 'plates': plates, 'done': True, 'v3': 1}
             note(f"  {item} | {str(md.get('volume'))} | pages {len(text)} | text {kinds.count('t')} | plates {len(plates)} | blank {kinds.count('b')} | other {kinds.count('o')}")
             save(index, f'{item}: {len(plates)} plates')
