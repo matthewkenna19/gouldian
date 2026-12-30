@@ -98,3 +98,4 @@ Gould, The Birds of Australia | search 'identifier:birdsAustralia*': 30 found
     birdsaustraliasuppgoula | The Birds of Australia : in seven volumes | supplement volume (1869) | 1848
     birdsAustraliav6Goul | The birds of Australia | v.6 (1848) | 1840
   birdsAustraliasSuppGoul | None | pages 340 | text 92 | plates 81 | blank 161 | other 2
+  birdsAustraliav1Goul | v.1 (1848) | pages 288 | text 139 | plates 36 | blank 107 | other 2
