@@ -102,7 +102,7 @@ def one(job):
     lev, up, right = text_lines(page, box)
     s = {a: bird(page.rotate(a, expand=True) if a else page)[0] for a in (0, 90, 270)}
     words = {}                                                   # the lettering beside the artwork, read as it would run on an upright plate
-    lang = 'fra+eng' if tag == 'bu' else 'eng'
+    lang = 'fra+eng' if tag in ('bu', 'te', 'vg', 'di', 'lh') else 'eng'      # works lettered in French
     # each strip takes in at least the outer quarter of the page, so that lettering printed close under the picture (inside the
     # box found for the artwork) is read as well
     words['below'] = read_words(page.crop((0, int(min(y1 - pad, 0.75 * H)), W, H)), lang)
@@ -120,7 +120,10 @@ def save(fit, msg):
     json.dump(fit, open(os.path.join(OUT, 'fit.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     git('add', '-A'); r = git('commit', '-q', '-m', msg, check=False)
     if r.returncode == 0:
-        p = git('push', '-q', 'origin', 'HEAD:plates-archive', check=False); print('saved:', msg, '' if p.returncode == 0 else '| push failed: ' + p.stderr[-200:], flush=True)
+        p = git('push', '-q', 'origin', 'HEAD:plates-archive', check=False)
+        if p.returncode != 0:                                    # the branch moved on (another job saved): take its work in and try once more
+            git('pull', '-q', '--rebase', 'origin', 'plates-archive', check=False); p = git('push', '-q', 'origin', 'HEAD:plates-archive', check=False)
+        print('saved:', msg, '' if p.returncode == 0 else '| push failed: ' + p.stderr[-200:], flush=True)
 
 def main():
     fp = os.path.join(OUT, 'fit.json'); fit = json.load(open(fp)) if os.path.exists(fp) else {}
