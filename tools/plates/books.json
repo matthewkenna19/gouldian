@@ -1,0 +1,16 @@
+{"v": 1, "works": [
+ {"tag": "gb", "name": "Gould, The Birds of Great Britain (1862-73)", "total": 367, "cats": ["The Birds of Great Britain (illustrations by John Gould)"]},
+ {"tag": "ge", "name": "Gould, The Birds of Europe (1832-37)", "total": 448, "cats": ["The Birds of Europe (Gould)"]},
+ {"tag": "ga", "name": "Gould, The Birds of Australia and Supplement (1840-69)", "total": 681, "cats": ["The Birds of Australia (John Gould)"]},
+ {"tag": "gy", "name": "Gould, A Synopsis of the Birds of Australia (1837-38)", "total": 73, "cats": ["A synopsis of the birds of Australia, and the adjacent Islands"]},
+ {"tag": "gs", "name": "Gould, The Birds of Asia (1850-83)", "total": 530, "cats": ["The Birds of Asia (John Gould)"]},
+ {"tag": "gn", "name": "Gould, The Birds of New Guinea (1875-88)", "total": 320, "cats": ["The Birds of New Guinea (John Gould)"]},
+ {"tag": "gh", "name": "Gould, A Century of Birds from the Himalaya Mountains (1830-33)", "total": 80, "cats": ["A Century of Birds from the Himalaya Mountains (illustrations by John Gould)"]},
+ {"tag": "gt", "name": "Gould, A Monograph of the Trochilidae (1849-87)", "total": 418, "cats": ["A Monograph of the Trochilidae"]},
+ {"tag": "gr", "name": "Gould, A Monograph of the Ramphastidae (1833-54)", "total": 52, "cats": ["A Monograph of the Ramphastidae"]},
+ {"tag": "go", "name": "Gould, A Monograph of the Trogonidae (1835-75)", "total": 47, "cats": ["A Monograph of the Trogonidae"]},
+ {"tag": "gp", "name": "Gould, A Monograph of the Odontophorinae (1844-50)", "total": 32, "cats": ["A Monograph of the Odontophorinae"]},
+ {"tag": "gz", "name": "Gould, The Zoology of the Voyage of HMS Beagle: Birds (1838-41)", "total": 50, "cats": ["The Zoology of the Voyage of H.M.S. Beagle. Part 3. Birds. 1838–1841 (John Gould)"]},
+ {"tag": "mo", "name": "Morris, A History of British Birds (1851-57)", "total": 358, "cats": ["A history of British birds"]},
+ {"tag": "bu", "name": "Buffon, Planches enluminées (Martinet, 1765-83)", "total": 973, "cats": ["Planches enluminées d'histoire naturelle"]}
+]}
