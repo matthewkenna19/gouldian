@@ -221,3 +221,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   historybirdsnew1bull | 1 | pages 396 | text 337 | plates 27 | blank 28 | other 0
   historybirdsnew2bull | 2 | pages 440 | text 343 | plates 26 | blank 65 | other 2
   historybirdscey1legg | 1 | pages 434 | text 372 | plates 16 | blank 40 | other 2
+  historybirdscey2legg | 2 | pages 426 | text 386 | plates 17 | blank 18 | other 1
