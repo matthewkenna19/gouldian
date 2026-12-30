@@ -206,7 +206,7 @@ textarea{min-height:92px;resize:vertical}
 </style>
 
 <script>
-const BUILD = "20261229-223002";
+const BUILD = "20261230-003703";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -1307,7 +1307,8 @@ function nearMount() {
   nearMap.attributionControl.setPrefix(false);
   if (near.lat != null) nearMap.setView([near.lat, near.lng], 8); else nearMap.setView([10, 15], 1);
   /* the bundled land outline is always there; street-map tiles are drawn over it when there is a connection */
-  fetch('land.json').then(r => r.json()).then(g => L.geoJSON(g, { interactive: false, style: { color: '#93a88d', weight: 0.6, fillColor: '#e6ecd9', fillOpacity: 1 } }).addTo(nearMap).bringToBack()).catch(() => {});
+  nearMap.createPane('land').style.zIndex = 150;   /* under the tile pane (200), so tiles cover it when they load */
+  fetch('land.json').then(r => r.json()).then(g => L.geoJSON(g, { pane: 'land', interactive: false, style: { color: '#93a88d', weight: 0.6, fillColor: '#e6ecd9', fillOpacity: 1 } }).addTo(nearMap)).catch(() => {});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(nearMap);
   nearMap.on('click', e => setNear(e.latlng.lat, e.latlng.lng, false));
   nearDraw(true);
