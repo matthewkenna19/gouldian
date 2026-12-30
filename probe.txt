@@ -116,3 +116,54 @@ Gould, The Birds of Great Britain | search 'identifier:birdsgreatbrita*': 14 fou
   page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
       leaf 0 is a plate | matched to [] 
     plates matched to a bird 0 | not matched 1
+Gould, Ramphastidae | search 'title:(Ramphastidae) AND creator:(Gould)': 5 found
+    IT-F10098-CFI1156282_Images | A monograph of the Ramphastidæ, or family of toucans / by Jo | None | 1834
+    india.history.resource.100503 | A Monograph of the Ramphastidae; or, Family of Toucans | None | 1834
+    IT-F10098-CFI1156290_Images | Supplement to the first edition of a monograph of the Rampha | None | 1855
+    monographrampha00goula | A monograph of the Ramphastidae, or family of toucans | None | 1852
+    monographrampha00goul | A monograph of the Ramphastidae, or family of toucans | None | 1833
+Gould, Trogonidae | search 'title:(Trogonidae) AND creator:(Gould)': 9 found
+    monographtrogon1goula | A monograph of the Trogonidae or family of trogons | pt.1 (1858) | 1858
+    monographtrogon4goul | A monograph of the Trogonidae or family of trogons | pt.4 (1875) | 1858
+    monographtrogon3goul | A monograph of the Trogonidae or family of trogons | pt.3 (1875) | 1858
+    monographtrogon00goul | A monograph of the Trogonidae, or family of trogons | None | 1835
+    monographtrogon1goul | A monograph of the Trogonidae, or family of trogons | pt.1 (1835) | 1835
+    monographtrogonpt2goul | A monograph of the Trogonidae, or family of trogons | pt..2 (1835) | 1835
+    monographtrogonpt3goul | A monograph of the Trogonidae, or family of trogons | pt.3 (1838) | 1835
+    monographtrogon2goul | A monograph of the Trogonidae or family of trogons | pt.2 (1869) | 1858
+    IT-F10098-CFI1156273_Images | A monograph of the Trogonidæ, or family of trogons / by John | None | 1838
+Gould, Odontophorinae | search 'title:(Odontophorinae) AND creator:(Gould)': 2 found
+    IT-F10098-LO11338422_Images | A monograph of the Odontophorinæ or partridges of America /  | None | 1850
+    monographodonto00goul | A monograph of the Odontophorinæ, or, Partridges of America | None | 1850
+Morris, A History of British Birds | search 'identifier:historyofbritish*morr': 11 found
+    historyofbritish05morr | A history of British birds / by the Rev. F. O. Morris | 5 | 1862
+    historyofbritish04morr | A history of British birds / by the Rev. F. O. Morris | 4 | 1862
+    historyofbritish08morr | A history of British birds | v.8 [1863-1866?] | 1863
+    historyofbritish0001morr | A history of British birds | 1 | 1903
+    historyofbritish07morr | A history of British birds | v.7 [1863-1866?] | 1863
+    historyofbritish03morr | A history of British butterflies | None | 1890
+    historyofbritish06morr | A history of British birds | v.6 [1863-1866?] | 1863
+    historyofbritish00morr | A history of British butterflies | None | 1853
+    historyofbritish01morr | A history of British birds | v.1 [1863-1866?] | 1863
+    historyofbritish02morr | A history of British birds | v.2 [1863-1866?] | 1863
+    historyofbritish4186morr | A History of British Birds | v.4[1863-1866?] | 1867
+  historyofbritish01morr | A history of British birds | v.1 [1863-1866?] | files: *_chocr.html.gz, *_djvu.txt, *_djvu.xml, *_hocr.html, *_hocr_pageindex.json.gz, *_hocr_searchtext.txt.gz, *_jp2.zip, *_scandata.xml
+    text from searchtext: 1375 pages
+    pages with only a few words (possible plates): 513
+      leaf 0 | jit || next: + Fs wa? 3! ire
+      leaf 1 | + Fs wa? 3! ire || next: bigger A
+      leaf 2 | bigger A || next: H pee vet “ 3 tes 1 larre ante a Sete myles er Heated siames ~ Se hatg
+      leaf 4 | ire ts || next: - seolouatesiletitahestes apis , Detahaiyisepoaledas maaan ie ssp abab
+      leaf 7 | ey || next: <——s
+      leaf 8 | <——s || next: ce : so i Abe Gs ~ ‘ id 5 Mi * 7 er ’ 7 * =e) ‘ i Peat - : “, & J : = 
+      leaf 10 | SOAS a Wan ‘ \\ \% \ \ \ || next: \\ \ Ny A\\ , EAM ra
+      leaf 11 | \\ \ Ny A\\ , EAM ra || next: ' \ SS hi CGrw0wg (ze
+      leaf 12 | ' \ SS hi CGrw0wg (ze || next: \ Yi
+      leaf 13 | \ Yi || next: = Se Ss tg ae
+      leaf 14 | = Se Ss tg ae || next: a — ~~ CE
+      leaf 15 | a — ~~ CE || next: a “ime —¥ Se eee wt ie | ii en Se ri
+      leaf 16 | a “ime —¥ Se eee wt ie | ii en Se ri || next: a SS ain leo
+      leaf 17 | a SS ain leo || next: PIT la
+  page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
+      leaf 0 is a plate | matched to [] 
+    plates matched to a bird 0 | not matched 1
