@@ -1,19 +1,24 @@
 {
  "width": 1000,
+ "side": 600,
  "threads": 4,
  "minutes": 320,
- "items": [
-  "birdsEuropeVGoul",
-  "birdsaustralia9math",
-  "birdsgreatbrita2goul",
-  "historyofbritish06morr"
- ],
- "limit": 30,
  "first": [
   "ge",
   "ma",
   "mo",
-  "gb"
+  "gb",
+  "ga",
+  "gs",
+  "gn",
+  "gt",
+  "gh",
+  "gr",
+  "go",
+  "gp",
+  "gz",
+  "bu",
+  "gy"
  ],
- "run": 1
+ "run": 2
 }

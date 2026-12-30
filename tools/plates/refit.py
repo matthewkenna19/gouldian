@@ -68,19 +68,31 @@ def read_words(im):
         return re.sub(r'\s+', ' ', pytesseract.image_to_string(g, config='--psm 6')).strip()[:300]
     except Exception as e: return ''
 
-def one(job):
+def look(job):
+    """first look at a plate page: where its lettering is and what the bird detector makes of it each way up"""
     tag, item, n = job; key = f'{item}_{n}'
     b = get(f'https://archive.org/download/{item}/page/n{n}_w{CFG.get("width", 1000)}.jpg')
     if not b or b[:2] != b'\xff\xd8': return key, None
     try: page = Image.open(io.BytesIO(b)).convert('RGB')
     except Exception: return key, None
     side, mass, box = lettering(page); sc = {a: bird(page.rotate(a, expand=True) if a else page) for a in (0, 90, 270)}
-    s = {a: sc[a][0] for a in sc}; best = 90 if s[90] >= s[270] else 270; by_bird = best if s[best] - s[0] > 0.2 else (0 if s[0] - s[best] > 0.2 else None)
-    by_let = {'below': 0, 'right': 270, 'left': 90}.get(side)
-    angle = by_let if by_let is not None else (by_bird or 0)
-    sure = (by_let is not None and (by_bird is None or by_bird == by_let)) or (by_let is None and by_bird is not None and abs(s[best] - s[0]) > 0.35)
+    return key, {'tag': tag, 'bytes': b, 'let': side, 'mass': mass, 'sc': sc}
+
+def decide(e, vdir):
+    """degrees to turn the page anticlockwise so the plate stands upright, and whether that is certain.
+    Sideways plates in one volume all lie the same way (vdir). Lettering below the picture means upright; lettering along the
+    side that matches the volume means sideways. Lettering on the other side is usually the shadow of the binding."""
+    s = {a: e['sc'][a][0] for a in (0, 90, 270)}; m = e['mass']; below = e['let'] == 'below' and m.get('below', 0) >= 2.0
+    v = vdir or (90 if s[90] >= s[270] else 270); o = 360 - v; dv = s[v] - s[0]; side_ok = e['let'] == ('right' if v == 270 else 'left') and m.get(e['let'], 0) >= 1.0
+    if below and dv < 0.5: return 0, True
+    if dv >= 0.15 or (side_ok and dv > -0.1): return v, bool(dv >= 0.35 or (side_ok and dv >= 0.15))
+    if s[o] - s[0] >= 0.45 and s[o] - s[v] >= 0.3: return o, False
+    return 0, bool(below or dv <= -0.35)
+
+def finish(key, e, vdir):
+    tag = e['tag']; page = Image.open(io.BytesIO(e['bytes'])).convert('RGB'); angle, sure = decide(e, vdir); s = {a: e['sc'][a][0] for a in (0, 90, 270)}
     im = page.rotate(angle, expand=True) if angle else page
-    ink, dens, abox = parts(im); bsc, bb = sc[angle]; W, H = im.size
+    ink, dens, abox = parts(im); bsc, bb = e['sc'][angle]; W, H = im.size
     if abox is None: abox = (0, 0, W, H)
     x0, y0, x1, y1 = abox
     if bsc >= 0.3: x0, y0, x1, y1 = min(x0, bb[0]), min(y0, bb[1]), max(x1, bb[2]), max(y1, bb[3])
@@ -88,13 +100,13 @@ def one(job):
     if (x1 - x0) < 0.3 * W or (y1 - y0) < 0.3 * H: x0, y0, x1, y1 = 0, 0, W, H
     words = read_words(im.crop((0, int(y1 - pad), W, H))) if (H - y1) > 0.02 * H else ''         # the lettering under the picture
     top = read_words(im.crop((0, 0, W, int(max(y0 + pad, 0.06 * H))))) if tag == 'bu' else ''   # Buffon: the plate number is printed above the picture
-    out = im.crop((int(x0), int(y0), int(round(x1)), int(round(y1)))); w, h = out.size; f = 640 / max(w, h)
+    out = im.crop((int(x0), int(y0), int(round(x1)), int(round(y1)))); w, h = out.size; f = CFG.get('side', 600) / max(w, h)
     if f < 1: out = out.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
-    os.makedirs(os.path.join(OUT, 'fit', tag), exist_ok=True); out.save(os.path.join(OUT, 'fit', tag, key + '.jpg'), quality=84, optimize=True)
+    os.makedirs(os.path.join(OUT, 'fit', tag), exist_ok=True); out.save(os.path.join(OUT, 'fit', tag, key + '.jpg'), quality=83, optimize=True)
     fb = None
     if bsc >= 0.3:
         g = out.size[0] / max(1, (x1 - x0)); fb = [round((bb[0] - x0) * g), round((bb[1] - y0) * g), round((bb[2] - x0) * g), round((bb[3] - y0) * g)]
-    return key, {'tag': tag, 'a': angle, 'sure': bool(sure), 'let': side, 'mass': mass, 's': [round(s[0], 2), round(s[90], 2), round(s[270], 2)], 'w': out.size[0], 'h': out.size[1], 'bird': fb, 'bs': round(bsc, 2), 'words': words, 'top': top}
+    return key, {'tag': tag, 'a': angle, 'sure': bool(sure), 'let': e['let'], 'mass': e['mass'], 's': [round(s[0], 2), round(s[90], 2), round(s[270], 2)], 'w': out.size[0], 'h': out.size[1], 'bird': fb, 'bs': round(bsc, 2), 'words': words, 'top': top, 'v': 2}
 
 def git(*a, check=True): return subprocess.run(['git', '-C', OUT] + list(a), check=check, capture_output=True, text=True)
 def save(fit, msg):
@@ -105,20 +117,29 @@ def save(fit, msg):
 
 def main():
     fp = os.path.join(OUT, 'fit.json'); fit = json.load(open(fp)) if os.path.exists(fp) else {}
-    index = json.load(open(os.path.join(OUT, 'index.json'))); jobs = []; only = set(CFG.get('tags') or [])
-    for item, it in index['items'].items():
+    index = json.load(open(os.path.join(OUT, 'index.json'))); only = set(CFG.get('tags') or []); order = {t: i for i, t in enumerate(CFG.get('first', []))}
+    items = sorted(index['items'].items(), key=lambda kv: order.get(kv[1]['tag'], 99)); t0 = time.time(); total = 0
+    for item, it in items:
         if only and it['tag'] not in only: continue
         if CFG.get('items') and item not in CFG['items']: continue
-        for p in it.get('plates', [])[:CFG.get('limit', 10 ** 6)]:
-            if f"{item}_{p['n']}" not in fit: jobs.append((it['tag'], item, p['n']))
-    order = {t: i for i, t in enumerate(CFG.get('first', []))}; jobs.sort(key=lambda j: order.get(j[0], 99))
-    print('plates to do:', len(jobs), flush=True); t0 = time.time(); done = 0
-    with ThreadPoolExecutor(CFG.get('threads', 4)) as ex:
-        for key, rec in ex.map(one, jobs):
-            fit[key] = rec or {'fail': 1}; done += 1
-            if done % 250 == 0: save(fit, f'Plates stood upright and cut to the artwork: {done} of {len(jobs)}')
-            if time.time() - t0 > CFG.get('minutes', 300) * 60: break
-    save(fit, f'Plates stood upright and cut to the artwork: {done} done')
+        jobs = [(it['tag'], item, p['n']) for p in it.get('plates', [])[:CFG.get('limit', 10 ** 6)] if fit.get(f"{item}_{p['n']}", {}).get('v') != 2]
+        if not jobs: continue
+        if time.time() - t0 > CFG.get('minutes', 300) * 60: print('out of time; the rest waits for the next run', flush=True); break
+        with ThreadPoolExecutor(CFG.get('threads', 4)) as ex: seen = dict(ex.map(look, jobs))
+        good = {k: e for k, e in seen.items() if e}
+        votes = [0, 0]                                               # which way this volume's sideways plates lie
+        for e in good.values():
+            s0, s90, s270 = e['sc'][0][0], e['sc'][90][0], e['sc'][270][0]
+            if max(s90, s270) - s0 >= 0.4 and abs(s90 - s270) >= 0.1: votes[0 if s90 > s270 else 1] += 1
+        vdir = (90 if votes[0] > votes[1] else 270) if sum(votes) >= 3 and max(votes) >= 0.7 * sum(votes) else None
+        with ThreadPoolExecutor(CFG.get('threads', 4)) as ex:
+            for key, rec in ex.map(lambda kv: finish(kv[0], kv[1], vdir), good.items()): fit[key] = rec
+        for k, e in seen.items():
+            if not e: fit[k] = {'fail': 1, 'v': 2}
+        total += len(jobs); turned = sum(1 for k in good if fit[k]['a']); unsure = sum(1 for k in good if not fit[k]['sure'])
+        print(f"{item}: {len(good)} plates | sideways {turned} (they lie {vdir}) | unsure {unsure} | {time.time() - t0:.0f} s", flush=True)
+        save(fit, f'{item}: {len(good)} plates stood upright and cut to the artwork')
+    save(fit, f'Plates stood upright and cut to the artwork: {total} done')
 
 if __name__ == '__main__':
     main()
