@@ -54,3 +54,24 @@ Gould, The Birds of Great Britain | search 'identifier:birdsgreatbrita*': 14 fou
   page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
       leaf 1 is a plate | matched to [] 
     plates matched to a bird 0 | not matched 1
+  birdsgreatbrita5goul | The birds of Great Britain | v.5 (1873) | files: *_chocr.html.gz, *_djvu.txt, *_djvu.xml, *_hocr.html, *_hocr_pageindex.json.gz, *_hocr_searchtext.txt.gz, *_jp2.zip, *_scandata.xml
+    text from searchtext: 2546 pages
+    pages with only a few words (possible plates): 1259
+      leaf 0 | QO ETRE (CLG E ; es fou an eu ot oo Dt a ww ee SReSeSer cereal eres resesess || next: v7 Saandequeanuanws a 62 wa ww [shah pin gpeabeg ly pau yeyepiaasshly|
+      leaf 1 | v7 Saandequeanuanws a 62 wa ww [shah pin gpeabeg ly pau yeyepiaasshly| : . : 2 J é : : ; : || next: REEEDEEE
+      leaf 2 | REEEDEEE || next: ebeEREEetuGErStbEctEbeEe
+      leaf 3 | ebeEREEetuGErStbEctEbeEe || next: 7 = ii
+      leaf 4 | 7 = ii || next: sac
+      leaf 5 | sac || next: TES SEESEebEDEEEe
+      leaf 6 | TES SEESEebEDEEEe || next: i
+      leaf 7 | i || next: SSRNNRALK heen SES aS 8 Oe eenaaseunese
+      leaf 8 | SSRNNRALK heen SES aS 8 Oe eenaaseunese || next: H . - — - = van aon ; — : “ 3 rr aaneen SAGARA CAWNA AAA AeA : a sRean
+      leaf 9 | H . - — - = van aon ; — : “ 3 rr aaneen SAGARA CAWNA AAA AeA : a sReanaasaae 5 a : beatese || next: . as a hs i Mt z . Correct Leeder eahiah a heehsceechenie : “ 2 "
+      leaf 10 | . as a hs i Mt z . Correct Leeder eahiah a heehsceechenie : “ 2 " || next: ha A
+      leaf 11 | ha A || next: = —astl §
+      leaf 12 | = —astl § || next: oa
+      leaf 13 | oa || next:  
+  page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
+      leaf 0 is a plate | matched to [] 
+      leaf 1 is a plate | matched to [] 
+    plates matched to a bird 0 | not matched 2
