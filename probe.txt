@@ -166,3 +166,6 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   ibis61870brit: left alone, the library does not mark it as out of copyright (no statement)
   ibis631891brit: left alone, the library does not mark it as out of copyright (no statement)
   ibis63brit | 6, ser. 3, 1876 | pages 608 | text 537 | plates 14 | blank 36 | other 17
+  ibis651893brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis661894188994brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis67brit | 6, ser. 7, 1900 | pages 862 | text 719 | plates 12 | blank 115 | other 12
