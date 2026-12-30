@@ -214,3 +214,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   generabirds2gray | 2 | pages 392 | text 161 | plates 83 | blank 132 | other 12
   generabirds3gray | 3 | pages 570 | text 175 | plates 118 | blank 264 | other 9
   nouveaurecueildv1temm | v.1 (1838) | pages 572 | text 314 | plates 103 | blank 149 | other 2
+  nouveaurecueildv2temm | v.2 (1838) | pages 516 | text 267 | plates 112 | blank 129 | other 4
