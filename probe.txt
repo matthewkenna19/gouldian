@@ -27,3 +27,4 @@
   birdsaustralia11math | v.11 (1923-1924) | pages 716 | text 511 | plates 50 | blank 146 | other 5
   birdsaustraliaxiimath | v.12 (1925-1927) | pages 592 | text 379 | plates 62 | blank 133 | other 14
   birdsaustralia8supmath | v.8:suppl.1 (1920); v.10:suppl.2 (1923); v.11:suppl.3 (1924) | pages 282 | text 22 | plates 4 | blank 250 | other 2
+  birdsaustralia12sumath | v.12:suppl.4-5 (1925) | pages 168 | text 156 | plates 1 | blank 7 | other 0
