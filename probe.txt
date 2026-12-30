@@ -104,3 +104,4 @@ Gould, The Birds of Australia | search 'identifier:birdsAustralia*': 30 found
   birdsAustraliav4Goul | v.4 (1848) | pages 436 | text 111 | plates 104 | blank 215 | other 2
   birdsAustraliav5Goul | v.5 (1848) | pages 384 | text 100 | plates 92 | blank 186 | other 2
   birdsAustraliav6Goul | v.6 (1848) | pages 344 | text 86 | plates 86 | blank 165 | other 4
+  birdsAustraliav7Goul | v.7 (1848) | pages 356 | text 88 | plates 83 | blank 174 | other 7
