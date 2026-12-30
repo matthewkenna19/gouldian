@@ -149,3 +149,25 @@ Gould, The Birds of Asia | search 'title:(birds of Asia) AND creator:(Gould)': 1
   BirdsAsiaJohnGoVGoul | v.5 (1850-1883) | pages 348 | text 101 | plates 241 | blank 0 | other 3
   BirdsAsiaJohnGoVIGoul | v.6 (1850-1883) | pages 316 | text 91 | plates 75 | blank 144 | other 2
   BirdsAsiaJohnGoVIIGoul | v.7 (1850-1883) | pages 300 | text 105 | plates 71 | blank 119 | other 1
+Gould, Trochilidae | search 'identifier:monographTrochi*': 6 found
+    monographTrochi2Goul | A monograph of the Trochilidæ, or family of humming-birds | v.2 | 1849
+    monographTrochi4Goul | A monograph of the Trochilidæ, or family of humming-birds | v.4 | 1849
+    monographTrochi1Goul | A monograph of the Trochilidæ, or family of humming-birds | v.1 | 1849
+    monographTrochiSupplementGoul | A monograph of the Trochilidae, or family of humming-birds | (1887) [Supplement] | 1880
+    monographTrochi3Goul | A monograph of the Trochilidæ, or family of humming-birds | v.3 | 1849
+    monographTrochi5Goul | A monograph of the Trochilidæ, or family of humming-birds | v.5 | 1849
+Gould, Trochilidae | search 'title:(Trochilidae) AND creator:(Gould)': 13 found
+    Gould1861zm48D | An introduction to the Trochilidae, or family of humming-bir | None | 1861
+    biostor-91958 | On a new genus and species of the family Trochilidæ | 12 | 1873
+    bub_gb_uz4DAAAAQAAJ | An introduction to the Trochilidæ, or family of hummingbirds | None | 1861
+    Gould1861zm48D_MS | An introduction to the Trochilidae, or family of humming-bir | None | 1861
+    monographTrochi3Goul | A monograph of the Trochilidæ, or family of humming-birds | v.3 | 1849
+    introductiontotr00goul | An introduction to the Trochilidae : or family of humming-bi | None | 1861
+    biostor-109353 | Descriptions of Three New Species of the Genus Phaëthornis,  | 1857 | 1857
+    biostor-91130 | XIV.—Description of Diphlogæna Hesperus, a new species of th | 15 | 1865
+    monographTrochi2Goul | A monograph of the Trochilidæ, or family of humming-birds | v.2 | 1849
+    monographTrochi1Goul | A monograph of the Trochilidæ, or family of humming-birds | v.1 | 1849
+    monographTrochiSupplementGoul | A monograph of the Trochilidae, or family of humming-birds | (1887) [Supplement] | 1880
+    monographTrochi5Goul | A monograph of the Trochilidæ, or family of humming-birds | v.5 | 1849
+    monographTrochi4Goul | A monograph of the Trochilidæ, or family of humming-birds | v.4 | 1849
+  monographTrochi1Goul | v.1 | pages 314 | text 160 | plates 41 | blank 108 | other 1
