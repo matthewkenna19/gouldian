@@ -208,7 +208,7 @@ textarea{min-height:92px;resize:vertical}
 </style>
 
 <script>
-const BUILD = "20261230-011011";
+const BUILD = "20261230-024823";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -1548,27 +1548,48 @@ function restoreFrom(text) {
   toast(added ? `Restored ${added} item${added === 1 ? '' : 's'}${kept ? `; ${kept} were already here` : ''}.` : 'Everything in that backup is already on this phone.');
 }
 
-/* offline downloads: files.json lists every picture, call and map file by pack */
+/* offline downloads. files.json lists what there is to fetch:
+   au, icons: [[path, bytes], ...];  w: { code: [bytes of photo 1, photo 2, call, male, female, juvenile] } (0 = none);
+   wl, wm: bytes of each plate sheet and map chunk, by number. World files can be fetched whole or one region at a time. */
 const packs = { list: null, have: null, state: {} };
-const PACKS = [['au', 'Australian birds', 'photos, Gould plates, calls and maps'], ['world', 'World birds', 'photos, old plates, calls and maps'], ['icons', 'List icons', 'the small picture beside every name']];
+const PACKS = [['au', 'Australian birds', 'photos, Gould plates, calls and maps'], ['icons', 'List icons', 'the small picture beside every name'], ['world', 'World birds, everything', 'photos, old plates, calls and maps']];
 async function packsLoad() {
   if (!packs.list) packs.list = await fetch('files.json').then(r => r.json()).catch(() => ({}));
+  if (wmState === 'idle') loadWorldMedia();
+  for (let i = 0; i < 100 && wmState === 'loading'; i++) await new Promise(r => setTimeout(r, 100));
   packs.have = new Set();
   try { const c = await caches.open(MEDIA_CACHE); for (const req of await c.keys()) {
       const u = new URL(req.url), path = u.pathname.split('/').slice(-2).join('/') + u.search, kind = path.split('/')[0];
       if (VER[kind] && u.search !== '?v=' + VER[kind]) c.delete(req); else packs.have.add(path);   /* drop copies from an older build */
     } } catch (e) { /* no cache storage */ }
 }
-const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB';
+function packFiles(id) {
+  const L = packs.list || {};
+  if (id === 'au' || id === 'icons') return L[id] || [];
+  if (!L.w || !WM) return [];
+  const bit = id === 'world' ? 0 : 1 << +id.slice(1), want = c => !bit || ((WM.r && WM.r[c]) & bit), v = k => VER[k] ? '?v=' + VER[k] : '', out = [], sheets = new Set(), chunks = new Set();
+  for (const [c, z] of Object.entries(L.w)) {
+    if (!want(c)) continue;
+    if (z[0]) out.push([`wp/${c}-0.jpg${v('wp')}`, z[0]]); if (z[1]) out.push([`wp/${c}-1.jpg${v('wp')}`, z[1]]); if (z[2]) out.push([`wc/${c}.mp3${v('wc')}`, z[2]]);
+    ['m', 'f', 'j'].forEach((k, i) => { if (z[3 + i]) out.push([`wx/${c}-${k}.jpg${v('wx')}`, z[3 + i]]); });
+  }
+  for (const [c, ps] of Object.entries(WM.l || {})) if (want(c)) ps.forEach(p => sheets.add(p[0]));
+  WORLD.forEach((w, i) => { if (want(w[0])) chunks.add(Math.floor(i / 700)); });
+  for (const n of sheets) if (L.wl && L.wl[n]) out.push([`wl/${n}.jpg${v('wl')}`, L.wl[n]]);
+  for (const n of chunks) if (L.wm && L.wm[n]) out.push([`wm/${n}.json${v('wm')}`, L.wm[n]]);
+  return out;
+}
+const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
 function packRow(id, name, what) {
-  const files = (packs.list && packs.list[id]) || [], total = files.reduce((n, f) => n + f[1], 0), got = files.filter(f => packs.have.has(f[0])).length, st = packs.state[id];
-  const status = st && st.busy ? `Downloading ${st.done} of ${files.length} files…` : got === files.length && files.length ? 'On this phone' : got ? `${got} of ${files.length} files on this phone` : 'Not downloaded';
-  return `<div class="pack"><div><b>${esc(name)}</b><span>${esc(what)} · ${mb(total)} · ${status}${st && st.err ? ' · ' + esc(st.err) : ''}</span></div>
+  const files = packFiles(id), total = files.reduce((n, f) => n + f[1], 0), got = files.filter(f => packs.have.has(f[0])).length, st = packs.state[id];
+  const status = st && st.busy ? `Downloading ${Math.min(st.done, files.length).toLocaleString()} of ${files.length.toLocaleString()} files…` : got === files.length && files.length ? 'On this phone' : got ? `${got.toLocaleString()} of ${files.length.toLocaleString()} files on this phone` : 'Not downloaded';
+  return `<div class="pack"><div><b>${esc(name)}</b><span>${what ? esc(what) + ' · ' : ''}${mb(total)} · ${status}${st && st.err ? ' · ' + esc(st.err) : ''}</span></div>
     ${st && st.busy ? `<button class="btn" data-act="packStop" data-p="${id}">Stop</button>` : got === files.length ? '' : `<button class="btn" data-act="packGet" data-p="${id}">${got ? 'Continue' : 'Download'}</button>`}</div>`;
 }
+const packRows = () => PACKS.map(p => packRow(...p)).join('') + (packs.list && packs.list.w && WM && WM.r ? '<p class="note" style="margin:10px 0 0">Or just the birds recorded in one region:</p>' + REGIONS.map((n, i) => packRow('r' + i, n, '')).join('') : '');
 async function packGet(id) {
   if (!('caches' in window)) return toast('This browser cannot keep files for offline use.');
-  const files = (packs.list && packs.list[id]) || [], st = packs.state[id] = { busy: true, done: 0, err: '', stop: false };
+  const files = packFiles(id), st = packs.state[id] = { busy: true, done: 0, err: '', stop: false };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const cache = await caches.open(MEDIA_CACHE); let i = 0;
   const worker = async () => {
@@ -1577,10 +1598,10 @@ async function packGet(id) {
       try {
         if (!packs.have.has(path)) { const r = await fetch(path); if (!r.ok) throw new Error('HTTP ' + r.status); await cache.put(path, r); packs.have.add(path); }
       } catch (e) { st.err = navigator.onLine === false ? 'the connection dropped' : e && e.name === 'QuotaExceededError' ? 'the phone is out of space' : 'a file did not download'; }
-      st.done++; if (st.done % 5 === 0) settingsPaint();
+      st.done++; if (st.done % 20 === 0) settingsPaint();
     }
   };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
   st.busy = false; settingsPaint();
 }
 function settingsHtml() {
@@ -1589,7 +1610,7 @@ function settingsHtml() {
   ${!IS_INSTALLED && IS_IOS ? '<p class="hint">To install it, open this page in Safari, tap the Share button, then “Add to Home Screen”. It then opens like any other app, with no browser bars.</p>' : ''}
   <div class="stack"><b>Use without a connection</b>
     <p class="note">The guide's text works offline as soon as the app has opened once. Pictures, calls and maps are kept as you look at them; download a pack to have them all before a trip.</p>
-    <div id="packs">${ready ? PACKS.map(p => packRow(...p)).join('') : '<p class="note">Checking what is on this phone…</p>'}</div>
+    <div id="packs">${ready ? packRows() : '<p class="note">Checking what is on this phone…</p>'}</div>
   </div>
   <div class="stack"><b>Your lists and sightings</b>
     <p class="note">They are kept on this phone only. Save a backup file now and then, and before changing phones.</p>
@@ -1600,7 +1621,7 @@ function settingsHtml() {
   </div>
   <button class="btn" data-act="closeSheet">Close</button>`;
 }
-function settingsPaint() { const box = $('#packs'); if (box && packs.have) box.innerHTML = PACKS.map(p => packRow(...p)).join(''); }
+function settingsPaint() { const box = $('#packs'); if (box && packs.have) box.innerHTML = packRows(); }
 function openSettings() { openSheet(settingsHtml()); packsLoad().then(settingsPaint); }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
