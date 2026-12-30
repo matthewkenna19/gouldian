@@ -5,3 +5,4 @@
   NHM_UK_L_3967752001 | None | pages 381 | text 160 | plates 97 | blank 120 | other 0
   NHM_UK_L_3967753001 | None | pages 453 | text 232 | plates 42 | blank 161 | other 14
   planchesenlumin01mart | t.1 | pages 222 | text 1 | plates 105 | blank 103 | other 9
+  planchesenlumin02mart | t.2 | pages 216 | text 2 | plates 120 | blank 81 | other 9
