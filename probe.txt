@@ -1,0 +1,36 @@
+Gould, The Birds of Great Britain | search 'identifier:birdsgreatbrita*': 14 found
+    BirdsGreatBritaVIII | The birds of Great Britain, systematically arranged, accurat | vol. 8 | 1795
+    birdsgreatbrita4goul | The birds of Great Britain | v.4 (1873) | 1873
+    birdsgreatbrita00jardgoog | Birds of Great Britain and Ireland .. | None | 1845
+    BirdsGreatBritaVI | The birds of Great Britain, systematically arranged, accurat | vol. 6 | 1795
+    birdsgreatbrita5goul | The birds of Great Britain | v.5 (1873) | 1873
+    birdsGreatBrita00 | The birds of Great Britain, systematically arranged, accurat | vol. 3 | 1795
+    birdsGreatBrita2 | The birds of Great Britain, systematically arranged, accurat | 2 | 1795
+    birdsGreatBrita1 | The birds of Great Britain, systematically arranged, accurat | v. 1 | 1795
+    BirdsGreatBritaV | The birds of Great Britain, systematically arranged, accurat | vol. 5 | 1795
+    BirdsGreatBritaVII | The birds of Great Britain, systematically arranged, accurat | vol. 7 | 1795
+    birdsGreatBritaIV | The birds of Great Britain, systematically arranged, accurat | vol. 4 | 1795
+    birdsgreatbrita1goul | The birds of Great Britain | v.1 (1873) | 1873
+    birdsgreatbrita3goul | The birds of Great Britain | v.3 (1873) | 1873
+    birdsgreatbrita2goul | The birds of Great Britain | v.2 (1873) | 1873
+  birdsgreatbrita1goul | The birds of Great Britain | v.1 (1873) | files: *_chocr.html.gz, *_djvu.txt, *_djvu.xml, *_hocr.html, *_hocr_pageindex.json.gz, *_hocr_searchtext.txt.gz, *_jp2.zip, *_scandata.xml
+    text from searchtext: 3960 pages
+    pages with only a few words (possible plates): 3055
+      leaf 0 | DRSSBREREE || next: Z f CASS * PUTA S is 3 4 . Ee 5 es i sii a ee i an ow tn hs 0 WE ee i 
+      leaf 1 | Z f CASS * PUTA S is 3 4 . Ee 5 es i sii a ee i an ow tn hs 0 WE ee i en Be ES i Sh a BO 6 || next: AeimReeRenyrs ich dF tabla derbab lL LL | sh en ji i rt i so 6 WB 0 6 
+      leaf 2 | AeimReeRenyrs ich dF tabla derbab lL LL | sh en ji i rt i so 6 WB 0 6 6 > 10 We 0 et 6 te  || next: eh : } 5 Zk < = Ne > : es v xs ed i Qe Ge ; Zi 2 ce
+      leaf 3 | eh : } 5 Zk < = Ne > : es v xs ed i Qe Ge ; Zi 2 ce || next: SESEEREEES!
+      leaf 4 | SESEEREEES! || next: EDSSRER DER MR
+      leaf 5 | EDSSRER DER MR || next: 70 oe BSE UR CURESEEHEESESEE
+      leaf 6 | 70 oe BSE UR CURESEEHEESESEE || next: SRESEESR RE,
+      leaf 7 | SRESEESR RE, || next: ws, a ag rad yo a ed ow ft s a ry wry a) ry
+      leaf 8 | ws, a ag rad yo a ed ow ft s a ry wry a) ry || next: 7 ( ~
+      leaf 9 | 7 ( ~ || next: “Trt tts
+      leaf 10 | “Trt tts || next: ao
+      leaf 11 | ao || next: MELT TTT TTL t - TTT ee eee ee EEE eT err DHS OdsSeIG OIE MAeesS dns s
+      leaf 12 | MELT TTT TTL t - TTT ee eee ee EEE eT err DHS OdsSeIG OIE MAeesS dns season ess waves a Re || next: Cee eee ey a i ts a a a a wa a (ck a hk eh eth Kd le a 6 Ss a sk eh So
+      leaf 13 | Cee eee ey a i ts a a a a wa a (ck a hk eh eth Kd le a 6 Ss a sk eh So a Es sa hs ss a sat || next: ARUeGASEooeeeae aone
+  page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
+      leaf 0 is a plate | matched to [] 
+      leaf 1 is a plate | matched to [] 
+    plates matched to a bird 0 | not matched 2
