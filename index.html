@@ -203,12 +203,25 @@ textarea{min-height:92px;resize:vertical}
 .pack{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
 .pack b{display:block} .pack span{font-size:13px;color:var(--muted)}
 #near-tools input{width:auto;flex:1;min-width:0}
+.pair{display:flex;gap:3px;flex:none} .pair .swatch.thumb{width:42px;height:42px}
+.rowmain .freq{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;margin-top:3px;font-weight:600}
+.callmini{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-size:13px;line-height:1;padding:0 0 0 2px}
+.callmini.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:0}
+.ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.ncard{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ncard .item{border-top:0}
+.ntiles{display:flex;gap:2px;width:100%;height:176px;padding:0;border:0;background:var(--line)}
+.ntile{flex:1;min-width:0;position:relative;overflow:hidden;container-type:size;background:#e9e4d6}
+.ntile.paper{background:#fdfcf8}
+.ntile .spr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:var(--a);background-color:transparent}
+.ntile.paper .spr{width:min(100cqw,calc(100cqh * var(--a)))}
+.ntile.photo .spr{width:max(100cqw,calc(100cqh * var(--a)))}
 .logbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:20px;line-height:1;color:var(--accent);margin-left:8px}
 .logbtn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:15px}
 </style>
 
 <script>
-const BUILD = "20261230-032923";
+const BUILD = "20261230-041420";
 'use strict';
 /* ---------- constants ---------- */
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT', 'ACT'];
@@ -457,9 +470,12 @@ let MEDIA = null, callCtx = null, callAudio = null;
 const packCache = new Map();
 /* Each kind of media file carries a version in its address (ph/3.jpg?v=1a2b), taken from the index that points into it.
    When a set is rebuilt its version changes, so a copy kept on the phone from an older build is never shown against a newer index. */
-const VER = {};
-const mUrl = (kind, name) => `${kind}/${name}${VER[kind] ? '?v=' + VER[kind] : ''}`;
-function loadMedia(m) { MEDIA = m; if (m.mg) Object.assign(MG, m.mg); if (m.ver) Object.assign(VER, m.ver); }
+const VER = {}, MBASE = {};
+/* Some kinds of media are served from a second site (GitHub limits one site to 1 GB): MBASE[kind] is the address put in front of that kind's folder. */
+const mBase = kind => MBASE[kind] || '';
+const mPath = key => mBase(key.slice(0, key.indexOf('/'))) + key;
+const mUrl = (kind, name) => `${mBase(kind)}${kind}/${name}${VER[kind] ? '?v=' + VER[kind] : ''}`;
+function loadMedia(m) { MEDIA = m; if (m.mg) Object.assign(MG, m.mg); if (m.ver) Object.assign(VER, m.ver); if (m.base) Object.assign(MBASE, m.base); }
 /* One image file holds many pictures; this shows the rectangle x,y,w,h of a sheet SW x SH as a CSS background. */
 /* Sheets of one kind are stitched together, two or four to a file (ph/k3.jpg), because one version of the artifact may hold at most 512 files.
    MG[kind] = { p: file name prefix, f: [[W, H] of each file], m: { sheet: [file, y offset] } } says where a sheet sits; work/merge.py writes it into media.json and wmedia.json. */
@@ -468,18 +484,29 @@ function spriteCss(url, SW, SH, x, y, w, h) {
   const m = /^([a-z]+)\/(\d+)\.jpg$/.exec(url), g = m && MG[m[1]], e = g && g.m[m[2]];
   if (e) { url = `${m[1]}/${g.p || 'm'}${e[0]}.jpg`; [SW, SH] = g.f[e[0]]; y += e[1]; }
   const kind = url.slice(0, url.indexOf('/')); if (VER[kind]) url += '?v=' + VER[kind];
+  url = mBase(kind) + url;
   return `background-image:url(${url});background-size:${(SW / w * 100).toFixed(2)}% ${(SH / h * 100).toFixed(2)}%;background-position:${SW > w ? (x / (SW - w) * 100).toFixed(3) : 0}% ${SH > h ? (y / (SH - h) * 100).toFixed(3) : 0}%`;
 }
 /* List icons: thumbs.json maps a code to its place in the icon sheets t/N.jpg (20 x 20 icons of 96 px, each cropped to the bird by work/thumbs_detect.py). */
-let TH = null;
+let TH = null, THP = null;
+const sheetCss = (file, k) => `background-image:url(${mUrl('t', file)});background-size:2000% 2000%;background-position:${(k % 20) / 19 * 100}% ${Math.floor(k / 20) / 19 * 100}%`;
 function thumbCss(code) {
   const t = TH && TH[code]; if (t === undefined || t === null) return '';
-  const k = t % 400;
-  return `background-image:url(${mUrl('t', Math.floor(t / 400) + '.jpg')});background-size:2000% 2000%;background-position:${(k % 20) / 19 * 100}% ${Math.floor(k / 20) / 19 * 100}%`;
+  return sheetCss(Math.floor(t / 400) + '.jpg', t % 400);
+}
+/* Where the main icon is cut from a plate, a second icon cut from a photo sits in the sheets t/pN.jpg (THP), so a row can show both. */
+function photoIconCss(code) {
+  const t = THP && THP[code]; if (t === undefined || t === null) return '';
+  return sheetCss('p' + Math.floor(t / 400) + '.jpg', t % 400);
 }
 function icon(code, cols) {
   const t = thumbCss(code);
   return t ? `<span class="swatch thumb" style="${t}"></span>` : cols ? `<span class="swatch" style="${swatchStyle(cols)}"></span>` : '<span class="swatch plainsw"></span>';
+}
+/* plate and photo side by side where the bird has both */
+function icons(code, cols) {
+  const p = photoIconCss(code);
+  return p ? `<span class="pair">${icon(code, cols)}<span class="swatch thumb" style="${p}"></span></span>` : icon(code, cols);
 }
 
 const PH_LABEL = { any: 'Photo', male: 'Male', female: 'Female', juvenile: 'Juvenile' };
@@ -505,8 +532,9 @@ function heroSlides(code) {
   for (const p of plateList(code)) out.push({ paper: 1, a: p.w / p.h, css: p.css, alt: `Gould's plate of ${p.l}`,
     cap: `<b>Gould's plate, 1848</b> · <i class="sci">${esc(p.l)}</i>${p.e ? ' · ' + esc(p.e) : ''}`, sub: `John Gould, The Birds of Australia, vol. ${p.v}. Public domain.` });
   for (const p of commonsPlateList(code)) out.push({ paper: 1, a: p.a, css: p.css, alt: `Plate from ${p.work}`, cap: `<b>${esc(p.work)}</b>`, sub: `Public domain, via Wikimedia Commons · ${esc(p.title)}` });
+  for (const p of foundPlateList(code)) out.push({ paper: 1, a: p.a, css: p.css, alt: `Old plate: ${p.cap}`, cap: `<b>${esc(p.cap)}</b>`, sub: `Public domain, via Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.title.replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(p.title.length > 44 ? p.title.slice(0, 42) + '…' : p.title)} ↗</a>` });
   for (const p of [...curatedList(code), ...photoList(code), ...worldPhotoList(code)]) out.push({ paper: 0, a: p.a, css: p.css, alt: `${p.label} photo`,
-    cap: `<b>${esc(p.label === 'Photo' ? 'Photo' : p.label + ' · photo')}</b>`, sub: `${esc(p.credit)} · iNaturalist${p.obs ? ` · <a href="https://www.inaturalist.org/observations/${p.obs}" target="_blank" rel="noopener">observation ↗</a>` : ''}` });
+    cap: `<b>${esc(p.label === 'Photo' ? 'Photo' : p.label + ' · photo')}</b>`, sub: `${esc(p.credit)} · ${p.src || 'iNaturalist'}${p.obs ? ` · <a href="https://www.inaturalist.org/observations/${p.obs}" target="_blank" rel="noopener">observation ↗</a>` : ''}` });
   return out;
 }
 const heroCap = s => `${s.cap}<span class="hsub">${s.sub}</span>`;
@@ -551,29 +579,43 @@ function mapCard(code) {
 function callBlock(code) {
   const hit = callOf(code); if (!hit) return '';
   const playing = callAudio && callAudio.code === code;
-  return `<div class="row" style="align-items:center"><button class="btn" id="callbtn" data-act="playCall" data-c="${esc(code)}">${playing ? '■ Stop' : '▶ Play call'}</button><span class="note" style="margin:0;flex:1;min-width:120px">${esc(hit.credit)} · iNaturalist</span></div>
+  return `<div class="row" style="align-items:center"><button class="btn" id="callbtn" data-act="playCall" data-c="${esc(code)}">${playing ? '■ Stop' : '▶ Play call'}</button><span class="note" style="margin:0;flex:1;min-width:120px">${esc(hit.credit)} · ${hit.xc ? `<a href="https://xeno-canto.org/${hit.xc}" target="_blank" rel="noopener">xeno-canto XC${hit.xc} ↗</a>` : 'iNaturalist'}</span></div>
   <p class="note">A clip of up to ten seconds. On an iPhone, sound plays only with silent mode off.</p>`;
 }
+/* every button for this bird's call (the one on its page, the small ones in lists) shows the same state: idle, load or on */
+function callLabel(code, state) {
+  document.querySelectorAll('[data-act="playCall"]').forEach(b => {
+    if (b.dataset.c !== code) return;
+    const mini = b.classList.contains('callmini'); b.disabled = state === 'load'; b.classList.toggle('on', state === 'on');
+    b.textContent = state === 'on' ? (mini ? '■' : '■ Stop') : state === 'load' ? (mini ? '…' : 'Loading…') : (mini ? '▶' : '▶ Play call');
+  });
+}
+function callMini(code, name) {
+  if (!callOf(code)) return '';
+  const on = callAudio && callAudio.code === code;
+  return `<button class="callmini${on ? ' on' : ''}" data-act="playCall" data-c="${esc(code)}" aria-label="Play the call of ${esc(name)}">${on ? '■' : '▶'}</button>`;
+}
 function stopCall(ended) {
+  const code = callAudio && callAudio.code;
   if (callAudio) { try { if (!ended) callAudio.src.stop(); } catch (e) { /* already stopped */ } callAudio = null; }
-  const b = $('#callbtn'); if (b) { b.disabled = false; b.textContent = '▶ Play call'; }
+  if (code) callLabel(code, 'idle');
 }
 async function playCall(code) {
   const hit = callOf(code); if (!hit) return;
   if (callAudio) { const same = callAudio.code === code; stopCall(); if (same) return; }
-  const label = txt => { const b = $('#callbtn'); if (b && b.dataset.c === code) { b.disabled = txt === 'Loading…'; b.textContent = txt; } };
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!callCtx) callCtx = new AC();
     if (callCtx.state === 'suspended') callCtx.resume();
-    label('Loading…');
+    callLabel(code, 'load');
     let buf = packCache.get(hit.key);
     if (!buf) { buf = await fetch(hit.url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); packCache.clear(); packCache.set(hit.key, buf); }
     const audio = await new Promise((res, rej) => callCtx.decodeAudioData(hit.cut(buf), res, rej));
     const src = callCtx.createBufferSource(); src.buffer = audio; src.connect(callCtx.destination);
     src.onended = () => { if (callAudio && callAudio.src === src) stopCall(true); };
-    callAudio = { src, code }; src.start(); label('■ Stop');
-  } catch (e) { callAudio = null; label('▶ Play call'); toast('The recording did not play.'); }
+    if (callAudio) stopCall();      /* another bird was started while this one loaded */
+    callAudio = { src, code }; src.start(); callLabel(code, 'on');
+  } catch (e) { callAudio = null; callLabel(code, 'idle'); toast('The recording did not play.'); }
 }
 
 /* ---------- World media: for species outside the Australian set, one curator-picked photo, a list thumbnail and a world sighting grid ---------- */
@@ -581,14 +623,14 @@ let WM = null, wmState = 'idle';
 const wmChunks = new Map();
 async function loadWorldMedia() {
   if (wmState !== 'idle') return; wmState = 'loading';
-  try { WM = await fetch('wmedia.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); if (WM.mg) Object.assign(MG, WM.mg); if (WM.ver) Object.assign(VER, WM.ver); wmState = 'ready'; if (!typing()) render(); else if (ui.route.name === 'guide') guideResults(); }
+  try { WM = await fetch('wmedia.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); if (WM.mg) Object.assign(MG, WM.mg); if (WM.ver) Object.assign(VER, WM.ver); if (WM.base) Object.assign(MBASE, WM.base); wmState = 'ready'; if (!typing()) render(); else if (ui.route.name === 'guide') guideResults(); }
   catch (e) { wmState = 'failed'; }
 }
 function worldPhotoList(code) {
   const out = []; if (!WM) return out;
   let p = WM.p[code];
   if (p && WM.pv === 2) {   /* one file per photo: wp/<code>-<n>.jpg, WM.ph px tall; then male, female and juvenile from wx/ */
-    p.forEach((x, i) => out.push({ label: 'Photo', credit: x[1], obs: 0, a: x[0] / WM.ph, css: spriteCss(`wp/${code}-${i}.jpg`, x[0], WM.ph, 0, 0, x[0], WM.ph) }));
+    p.forEach((x, i) => out.push({ label: 'Photo', credit: x[1], src: x[2] ? 'Wikimedia Commons' : '', obs: 0, a: x[0] / WM.ph, css: spriteCss(`wp/${code}-${i}.jpg`, x[0], WM.ph, 0, 0, x[0], WM.ph) }));
   } else if (p) {
     if (!Array.isArray(p[0])) p = [p];
     p.forEach(x => out.push({ label: 'Photo', credit: x[5], obs: 0, a: x[3] / x[4], css: spriteCss(`wp/${x[0]}.jpg`, WM.s[0], WM.s[1], x[1], x[2], x[3], x[4]) }));
@@ -602,7 +644,7 @@ function callOf(code) {
   const a = MEDIA && MEDIA.snd.m[code];
   if (a) return { credit: a[3], key: 'c' + a[0], url: mUrl('c', a[0] + '.bin'), cut: b => b.slice(a[1], a[1] + a[2]) };
   const w = WM && WM.snd && WM.snd[code];
-  return w ? { credit: w[0], key: 'wc' + code, url: mUrl('wc', code + '.mp3'), cut: b => b.slice(0) } : null;
+  return w ? { credit: w[0], xc: w[2] === 'xc' ? w[1] : 0, key: 'wc' + code, url: mUrl('wc', code + '.mp3'), cut: b => b.slice(0) } : null;
 }
 /* World sighting grid: 256 x 128 cells of 1.4 degrees, stored as "x0.y0.w.h." then runs of (level, two base-36 digits of length). */
 function worldMapCard(code) {
@@ -641,6 +683,22 @@ function commonsPlateList(code) {
   const ps = WM && WM.l && WM.l[code]; if (!ps) return [];
   return ps.map(p => ({ a: p[3] / p[4], work: PLATE_WORKS[p[5]] || 'Old plate', title: p[6] || '', css: spriteCss(`wl/${p[0]}.jpg`, WM.ls[0], WM.ls[1], p[1], p[2], p[3], p[4]) }));
 }
+
+/* Plates found by the search of Wikimedia Commons (tools/plates): one file each, wq/<code>-<n>.jpg; WM.q[code] = [[width, height, caption, file title], ...] */
+function foundPlateList(code) {
+  const ps = WM && WM.q && WM.q[code]; if (!ps) return [];
+  return ps.map((p, i) => ({ a: p[0] / p[1], cap: p[2] || 'Old plate', title: p[3] || '', css: spriteCss(`wq/${code}-${i}.jpg`, p[0], p[1], 0, 0, p[0], p[1]) }));
+}
+/* the first plate and the first photo of a bird, for the cards in the location list */
+function birdTiles(code) {
+  const pl = plateList(code)[0], cl = pl ? null : (commonsPlateList(code)[0] || foundPlateList(code)[0]);
+  const plate = pl ? { a: pl.w / pl.h, css: pl.css } : cl ? { a: cl.a, css: cl.css } : null;
+  const ph = curatedList(code)[0] || photoList(code)[0] || worldPhotoList(code)[0];
+  return { plate, photo: ph ? { a: ph.a, css: ph.css } : null };
+}
+/* pictures in long lists are loaded only as they come near the screen: data-bg holds the background until then */
+const lazyIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const el = e.target; el.style.cssText += ';' + el.dataset.bg; el.removeAttribute('data-bg'); lazyIO.unobserve(el); } }, { rootMargin: '800px 0px' }) : null;
+function lazyScan(root) { (root || document).querySelectorAll('[data-bg]').forEach(el => { if (lazyIO) lazyIO.observe(el); else { el.style.cssText += ';' + el.dataset.bg; el.removeAttribute('data-bg'); } }); }
 
 /* Regions a species is recorded in: bit i of WM.r[code] is REGIONS[i]. Worked out from the sighting grid, or from the BIRDBASE realm where there is no grid. */
 const REGIONS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica and southern seas'];
@@ -834,7 +892,7 @@ const stateOptions = (cur, first) => opt('', first, cur) + STATES.map(s => opt(s
 const marksOf = code => (seen(code) ? '<span class="tag">Seen</span>' : '') + (onAnyList(code) ? '<span class="tag gold" title="On a wish list">Wish</span>' : '');
 function birdRow(code, endHtml = '', subOverride) {
   const b = bird(code), a = b.au;
-  const sw = icon(code, a && a.col);
+  const sw = icons(code, a && a.col);
   const sub = subOverride !== undefined ? subOverride : `<i class="sci">${esc(b.s)}</i>${a ? ' · ' + esc(GROUPS[a.g]) : b.f ? ' · ' + esc(b.f) : ''}`;
   const marks = marksOf(code);
   return `<button class="item" data-act="open" data-c="${esc(code)}">${sw}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s">${sub}</span></span><span class="end">${endHtml || marks}</span></button>`;
@@ -1255,7 +1313,7 @@ function render() {
   if (r.name === 'session') sessionParts();
   if (r.name === 'guide' && $('#g-country')) loadNearExtras().then(() => { const el = $('#g-country'); if (el && el.options.length < 3) el.innerHTML = countryOptions().replace('A point on the map', 'Birds of one country…'); });
   if (r.name === 'bird' && !COLS) loadNearExtras().then(() => { if (ui.route.name === 'bird' && ui.route.id === r.id && birdCols(r.id) && !auBy.get(r.id)) render(); });
-  if (r.name === 'near') { nearMount(); if ((near.lat != null || near.country) && near.status === 'idle') loadNear(); else nearPaint(); }
+  if (r.name === 'near') { if (wmState === 'idle') loadWorldMedia(); nearMount(); if ((near.lat != null || near.country) && near.status === 'idle') loadNear(); else nearPaint(); }
   const tab = TABS.includes(r.name) ? r.name : r.name === 'list' ? 'lists' : r.name === 'trip' ? 'session' : ui.lastTab;
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#livedot').hidden = !activeSession();
@@ -1270,7 +1328,7 @@ function render() {
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NEAR_KEY = 'gouldian.near.v1', NEAR_KEEP = 120;
 const near = { lat: null, lng: null, country: '', month: new Date().getMonth() + 1, radius: 25, status: 'idle', err: '', res: null, old: false, seq: 0,
-  q: '', size: -1, cols: [], hideSeen: false, tools: false, limit: 400, locating: false, saving: 0, follow: false, watch: null, fix: null };
+  q: '', size: -1, cols: [], hideSeen: false, tools: false, view: 'list', limit: 400, locating: false, saving: 0, follow: false, watch: null, fix: null };
 let GBIF = null, GALT = null, COLS = null, COUNTRIES = null, nearExtras = null, nearCache = {};
 let nearMap = null, nearMapEl = null, nearPin = null, nearRing = null, nearBox = null;
 try { nearCache = JSON.parse(localStorage.getItem(NEAR_KEY) || '{}') || {}; } catch (e) { nearCache = {}; }
@@ -1455,16 +1513,19 @@ function nearRows() {
   return rows;
 }
 const freqWord = f => f >= 0.25 ? 'Common' : f >= 0.06 ? 'Regular' : f >= 0.012 ? 'Scarce' : 'Rare';
-function nearRow(r, logging, logged) {
+/* One bird of the place. Both views show its plate and its photo, how common it is here, and a button that plays its call. */
+function nearRow(r, logging, logged, card) {
   const b = bird(r.c), n = logged.get(r.c);
-  const freq = `<span class="freq">${freqWord(r.f)}<span class="meter leaf"><i style="width:${Math.max(5, Math.round(r.w * 100))}%"></i></span></span>`;
   const alt = GALT && GALT[r.c];   /* GBIF files some closely related species under one name: say so instead of guessing */
   const sub = `<i class="sci">${esc(b.s)}</i>${seen(r.c) ? ' <span class="tag">Seen</span>' : ''}${alt ? `<br>Counted together with ${esc(alt.map(c => bird(c).n).join(', '))}` : ''}`;
-  if (!logging) return birdRow(r.c, freq, sub);
-  /* a session is running: each bird can be logged straight from the list */
-  return `<div class="item"><button class="rowmain" data-act="open" data-c="${esc(r.c)}">${icon(r.c, b.au && b.au.col)}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s">${sub}</span></span></button>
-    <span class="end">${freq}</span><button class="logbtn${n ? ' on' : ''}" data-act="logAdd" data-c="${esc(r.c)}" aria-label="Log ${esc(b.n)} in this session">${n ? n : '+'}</button></div>`;
+  const freq = `<span class="freq"><span class="meter leaf"><i style="width:${Math.max(5, Math.round(r.w * 100))}%"></i></span>${freqWord(r.f)}</span>`;
+  const row = `<div class="item"><button class="rowmain" data-act="open" data-c="${esc(r.c)}">${card ? '' : icons(r.c, b.au && b.au.col)}<span class="grow"><span class="t">${esc(b.n)}</span><span class="s">${sub}</span>${freq}</span></button>
+    ${callMini(r.c, b.n)}${logging ? `<button class="logbtn${n ? ' on' : ''}" data-act="logAdd" data-c="${esc(r.c)}" aria-label="Log ${esc(b.n)} in this session">${n ? n : '+'}</button>` : ''}</div>`;
+  if (!card) return row;
+  const t = birdTiles(r.c), tile = (x, cls) => `<span class="ntile ${cls}"><span class="spr" data-bg="${esc(x.css)}" style="--a:${x.a.toFixed(4)}"></span></span>`;
+  return `<div class="ncard">${t.plate || t.photo ? `<button class="ntiles" data-act="open" data-c="${esc(r.c)}" aria-label="Open ${esc(b.n)}">${t.plate ? tile(t.plate, 'paper') : ''}${t.photo ? tile(t.photo, 'photo') : ''}</button>` : ''}${row}</div>`;
 }
+const nearList = (rows, logging, logged) => near.view === 'cards' ? `<div class="ncards">${rows.map(r => nearRow(r, logging, logged, true)).join('')}</div>` : `<div class="list">${rows.map(r => nearRow(r, logging, logged)).join('')}</div>`;
 function nearPaint() {
   const box = $('#near-list'); if (!box) return;
   const n = near, cnt = $('#near-count'), loc = $('#near-loc'), sav = $('#near-save'), has = nearHasPlace();
@@ -1486,12 +1547,13 @@ function nearPaint() {
   if (!rows.length) html += '<p class="empty">None of the birds recorded here fit that. Loosen the size, colours or name.</p>';
   else {
     const fits = rows.filter(r => !r.nocol), rest = rows.filter(r => r.nocol);
-    if (fits.length) html += `<div class="list">${fits.slice(0, n.limit).map(r => nearRow(r, !!ses, logged)).join('')}</div>`;
-    if (fits.length > n.limit) html += `<div class="row" style="justify-content:center"><button class="btn" data-act="nearMore">Show more (${fits.length - n.limit} left)</button></div>`;
-    if (rest.length) html += `<p class="grouphd">No colour notes yet: judged on ${n.size >= 0 ? 'size' : 'place and month'} only</p><div class="list">${rest.slice(0, 300).map(r => nearRow(r, !!ses, logged)).join('')}</div>`;
+    const lim = n.view === 'cards' ? Math.min(n.limit, n.cardLimit || 60) : n.limit;
+    if (fits.length) html += nearList(fits.slice(0, lim), !!ses, logged);
+    if (fits.length > lim) html += `<div class="row" style="justify-content:center"><button class="btn" data-act="nearMore">Show more (${fits.length - lim} left)</button></div>`;
+    if (rest.length) html += `<p class="grouphd">No colour notes yet: judged on ${n.size >= 0 ? 'size' : 'place and month'} only</p>${nearList(rest.slice(0, n.view === 'cards' ? 60 : 300), !!ses, logged)}`;
   }
   html += `<p class="note">Counts are sighting records held by GBIF, mostly eBird checklists. Common to Rare compares each bird with the most recorded one here, so it reflects what people report, not a census.${res.other ? ` ${res.other.toLocaleString()} records here are of birds this checklist names differently and are left out.` : ''} Colour notes were written by Claude from general knowledge and cover the Australian accounts and the most reported birds elsewhere; outside the Australian accounts, size is estimated from weight. Use both as a rough sieve.</p>`;
-  box.innerHTML = html;
+  box.innerHTML = html; lazyScan(box); nearPackPaint();
 }
 function countryOptions() {
   let html = '<option value="">A point on the map</option>', last = '';
@@ -1522,9 +1584,11 @@ function viewNearby() {
       <div class="field">Colours you saw<div class="chips wrapc">${Object.keys(HEX).map(c => `<button class="chip" data-act="nearCol" data-col="${c}" aria-pressed="${n.cols.includes(c)}"><i class="dot" style="background:${HEX[c]}"></i>${c}</button>`).join('')}</div></div>
     </div>` : ''}
     <div class="row"><button class="chip" data-act="nearHideSeen" aria-pressed="${n.hideSeen}">Only birds I have not seen</button><button class="chip" data-act="nearClear">Clear filters</button></div>
+    <div class="chips" role="group" aria-label="How to show the birds"><button class="chip" data-act="nearView" data-v="list" aria-pressed="${n.view !== 'cards'}">List</button><button class="chip" data-act="nearView" data-v="cards" aria-pressed="${n.view === 'cards'}">Plates and photos</button></div>
   </div>
   <div id="near-list" class="stack"></div>
   <div class="row"><button class="btn" data-act="nearSaveAll" id="near-save" hidden>Save all 12 months for offline</button></div>
+  <div id="near-pack"></div>
   </div>`;
 }
 
@@ -1580,21 +1644,62 @@ async function packsLoad() {
       if (VER[kind] && u.search !== '?v=' + VER[kind]) c.delete(req); else packs.have.add(path);   /* drop copies from an older build */
     } } catch (e) { /* no cache storage */ }
 }
+/* The files of a pack, as [name, bytes]. A name is "kind/file?v=version"; mPath() puts the site's address in front when fetching. */
 function packFiles(id) {
   const L = packs.list || {};
   if (id === 'au' || id === 'icons') return L[id] || [];
+  if (id === 'near') return placeFiles();
   if (!L.w || !WM) return [];
-  const bit = id === 'world' ? 0 : 1 << +id.slice(1), want = c => !bit || ((WM.r && WM.r[c]) & bit), v = k => VER[k] ? '?v=' + VER[k] : '', out = [], sheets = new Set(), chunks = new Set();
-  for (const [c, z] of Object.entries(L.w)) {
-    if (!want(c)) continue;
-    if (z[0]) out.push([`wp/${c}-0.jpg${v('wp')}`, z[0]]); if (z[1]) out.push([`wp/${c}-1.jpg${v('wp')}`, z[1]]); if (z[2]) out.push([`wc/${c}.mp3${v('wc')}`, z[2]]);
-    ['m', 'f', 'j'].forEach((k, i) => { if (z[3 + i]) out.push([`wx/${c}-${k}.jpg${v('wx')}`, z[3 + i]]); });
+  const bit = id === 'world' ? 0 : 1 << +id.slice(1), want = c => !bit || ((WM.r && WM.r[c]) & bit);
+  return worldFiles(Object.keys(L.w).concat(Object.keys(L.q || {})).filter(want), WORLD.filter(w => want(w[0])).map(w => w[0]));
+}
+/* world media of the given species: photos, call, labelled photos, found plates, the plate sheets and map pieces they sit in */
+function worldFiles(codes, mapCodes) {
+  const L = packs.list || {}, v = k => VER[k] ? '?v=' + VER[k] : '', out = [], sheets = new Set(), chunks = new Set(), seenC = new Set();
+  for (const c of codes) {
+    if (seenC.has(c)) continue; seenC.add(c);
+    const z = L.w && L.w[c];
+    if (z) {
+      if (z[0]) out.push([`wp/${c}-0.jpg${v('wp')}`, z[0]]); if (z[1]) out.push([`wp/${c}-1.jpg${v('wp')}`, z[1]]); if (z[2]) out.push([`wc/${c}.mp3${v('wc')}`, z[2]]);
+      ['m', 'f', 'j'].forEach((k, i) => { if (z[3 + i]) out.push([`wx/${c}-${k}.jpg${v('wx')}`, z[3 + i]]); });
+    }
+    ((L.q && L.q[c]) || []).forEach((b, i) => { if (b) out.push([`wq/${c}-${i}.jpg${v('wq')}`, b]); });
+    ((WM.l && WM.l[c]) || []).forEach(p => sheets.add(p[0]));
   }
-  for (const [c, ps] of Object.entries(WM.l || {})) if (want(c)) ps.forEach(p => sheets.add(p[0]));
-  WORLD.forEach((w, i) => { if (want(w[0])) chunks.add(Math.floor(i / 700)); });
+  for (const c of mapCodes || codes) { const i = worldBy.get(c); if (i !== undefined) chunks.add(Math.floor(i / 700)); }
   for (const n of sheets) if (L.wl && L.wl[n]) out.push([`wl/${n}.jpg${v('wl')}`, L.wl[n]]);
   for (const n of chunks) if (L.wm && L.wm[n]) out.push([`wm/${n}.json${v('wm')}`, L.wm[n]]);
   return out;
+}
+/* Everything needed to use the chosen place with no signal: the pictures, plates, calls and maps of the birds recorded there
+   (every month saved on the phone, or else the month shown), and the icon sheets they sit in. */
+function placeCodes() {
+  const set = new Set(); if (!nearHasPlace()) return [];
+  for (let m = 1; m <= 12; m++) { const r = nearCache[nearKey(m)]; if (r) r.sp.forEach(x => set.add(x[0])); }
+  if (near.res) near.res.sp.forEach(x => set.add(x[0]));
+  return [...set];
+}
+function placeFiles() {
+  const L = packs.list || {}, codes = placeCodes(); if (!codes.length || !L.au || !MEDIA || !WM) return [];
+  const size = new Map([...(L.au || []), ...(L.icons || [])]), out = [], add = name => { const b = size.get(name); if (b) { out.push([name, b]); size.delete(name); } }, v = k => VER[k] ? '?v=' + VER[k] : '';
+  for (const c of codes) {
+    const t = TH && TH[c], tp = THP && THP[c];
+    if (t != null) add(`t/${Math.floor(t / 400)}.jpg${v('t')}`); if (tp != null) add(`t/p${Math.floor(tp / 400)}.jpg${v('t')}`);
+    const ph = MEDIA.ph.m[c], snd = MEDIA.snd.m[c];
+    if (ph) add(`ph/${ph[0]}.jpg${v('ph')}`); if (snd) add(`c/${snd[0]}.bin${v('c')}`);
+    for (const p of MEDIA.cp.m[c] || []) add(`cp/${p[0]}.jpg${v('cp')}`);
+    for (const p of MEDIA.pl.m[c] || []) add(`pl/${p[0]}.jpg${v('pl')}`);
+  }
+  return out.concat(worldFiles(codes));
+}
+function nearPackPaint() {
+  const box = $('#near-pack'); if (!box) return;
+  if (!nearHasPlace() || !near.res || !near.res.sp.length) { box.innerHTML = ''; return; }
+  if (!packs.have) { box.innerHTML = '<div class="row"><button class="btn" data-act="nearPack">Download pictures and calls for these birds</button></div>'; return; }
+  const files = placeFiles(), total = files.reduce((n, f) => n + f[1], 0), got = files.filter(f => packs.have.has(f[0])), st = packs.state.near, n = placeCodes().length;
+  const left = total - got.reduce((a, f) => a + f[1], 0);
+  box.innerHTML = `<div class="pack"><div><b>Pictures, plates and calls for this place</b><span>${n.toLocaleString()} birds · ${mb(total)} · ${st && st.busy ? `Downloading ${Math.min(st.done, files.length).toLocaleString()} of ${files.length.toLocaleString()} files…` : got.length === files.length ? 'On this phone' : got.length ? `${mb(left)} still to download` : 'Not downloaded'}${st && st.err ? ' · ' + esc(st.err) : ''}</span></div>
+    ${st && st.busy ? '<button class="btn" data-act="nearPackStop">Stop</button>' : got.length === files.length ? '' : `<button class="btn" data-act="nearPack">${got.length ? 'Continue' : 'Download'}</button>`}</div>`;
 }
 const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
 function packRow(id, name, what) {
@@ -1613,13 +1718,13 @@ async function packGet(id) {
     while (i < files.length && !st.stop && !st.err) {
       const path = files[i++][0];
       try {
-        if (!packs.have.has(path)) { const r = await fetch(path); if (!r.ok) throw new Error('HTTP ' + r.status); await cache.put(path, r); packs.have.add(path); }
+        if (!packs.have.has(path)) { const url = mPath(path), r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); await cache.put(url, r); packs.have.add(path); }
       } catch (e) { st.err = navigator.onLine === false ? 'the connection dropped' : e && e.name === 'QuotaExceededError' ? 'the phone is out of space' : 'a file did not download'; }
-      st.done++; if (st.done % 20 === 0) settingsPaint();
+      st.done++; if (st.done % 20 === 0) { settingsPaint(); nearPackPaint(); }
     }
   };
   await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
-  st.busy = false; settingsPaint();
+  st.busy = false; settingsPaint(); nearPackPaint();
 }
 function settingsHtml() {
   const ready = !!packs.have;
@@ -1634,7 +1739,7 @@ function settingsHtml() {
     <div class="row"><button class="btn" data-act="backup">Save a backup</button><label class="btn">Restore a backup<input type="file" accept="application/json,.json" data-in="restoreFile" hidden></label></div>
   </div>
   <div class="stack"><b>Where the content comes from</b>
-    <p class="note">Names and codes: eBird/Clements checklist. Traits: BIRDBASE v2025.1 (Şekercioğlu et al. 2025). Photos and calls: iNaturalist contributors, each credited beside the picture, under Creative Commons licences (many are non-commercial only). Plates: John Gould, Buffon and Morris, public domain, via Project Gutenberg and Wikimedia Commons. Sighting maps and the Nearby lists: GBIF. Map: © OpenStreetMap contributors. Australian descriptions were written by Claude and should be checked against a field guide. This is a personal, non-commercial project.</p>
+    <p class="note">Names and codes: eBird/Clements checklist. Traits: BIRDBASE v2025.1 (Şekercioğlu et al. 2025). Photos: iNaturalist contributors, and Wikimedia Commons for a few birds. Calls: iNaturalist and xeno-canto recordists. Each is credited beside the picture or recording, under Creative Commons licences (many are non-commercial only). Plates: John Gould, Buffon, Morris and other illustrators of the 18th to early 20th centuries, public domain, via Project Gutenberg and Wikimedia Commons. Sighting maps and the Nearby lists: GBIF. Map: © OpenStreetMap contributors. Australian descriptions were written by Claude and should be checked against a field guide. This is a personal, non-commercial project.</p>
   </div>
   <button class="btn" data-act="closeSheet">Close</button>`;
 }
@@ -1656,7 +1761,10 @@ const ACT = {
   hintOff() { prefs.hintOff = 1; lsSave(); render(); },
   nearLocate() { nearLocate(); },
   nearFollow() { nearFollow(!near.follow); },
-  nearMore() { near.limit += 400; nearPaint(); },
+  nearMore() { if (near.view === 'cards') near.cardLimit = (near.cardLimit || 60) + 60; else near.limit += 400; nearPaint(); },
+  nearView(el) { near.view = el.dataset.v === 'cards' ? 'cards' : 'list'; near.cardLimit = 60; prefs.nearView = near.view; lsSave(); render(); },
+  nearPack() { packsLoad().then(() => { nearPackPaint(); packGet('near'); }); },
+  nearPackStop() { const st = packs.state.near; if (st) st.stop = true; },
   nearRetry() { loadNear(true); },
   nearSaveAll() { nearSaveAll(); },
   nearRadius(el) { near.radius = +el.dataset.r; el.parentNode.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === el))); if (near.lat != null) setNear(near.lat, near.lng, true); },
@@ -1779,7 +1887,7 @@ async function loadData() {
   catch (e) { view().innerHTML = '<div class="wrap"><p class="empty">The field guide data did not load. Reload the page to try again.</p></div>'; return; }
   for (const b of AU) auBy.set(b.c, b);
   render();
-  fetch('thumbs.json').then(r => r.json()).then(j => { TH = j.m; VER.t = j.v; if (!typing()) render(); else if (ui.route.name === 'guide') guideResults(); }).catch(() => {});
+  fetch('thumbs.json').then(r => r.json()).then(j => { TH = j.m; THP = j.p || {}; VER.t = j.v; if (!typing()) render(); else if (ui.route.name === 'guide') guideResults(); }).catch(() => {});
   try {
     const w = await fetch('world.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     WORLD = w; W_LC = w.map(x => (x[1] + ' ' + x[2]).toLowerCase()); w.forEach((x, i) => worldBy.set(x[0], i)); worldState = 'ready';
@@ -1802,7 +1910,7 @@ function start(hot) {
   if (h) { Object.assign(ui.guide, h.guide || {}); Object.assign(ui.ident, h.ident || {}); Object.assign(ui.start, h.start || {}); }
   else if (STATES.includes(prefs.region)) { ui.ident.region = prefs.region; ui.start.region = prefs.region; }
   if (prefs.near) { if (typeof prefs.near.lat === 'number') { near.lat = prefs.near.lat; near.lng = prefs.near.lng; } near.radius = [10, 25, 50, 100].includes(prefs.near.radius) ? prefs.near.radius : 25; near.country = typeof prefs.near.country === 'string' ? prefs.near.country : ''; }
-  near.follow = !!prefs.follow;
+  near.follow = !!prefs.follow; near.view = prefs.nearView === 'cards' ? 'cards' : 'list';
   ui.route = parseHash(location.hash);
   syncLabel(); loadData(); connectAccount(); loadCaps();
 }
