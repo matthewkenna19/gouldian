@@ -184,3 +184,4 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   MonographParadiv2Shar | v.2 (1891-1898) | pages 204 | text 74 | plates 40 | blank 86 | other 0
   monographBucero00Elli: left alone, the library does not mark it as out of copyright (Not in copyright)
   monographCapito00Mars | None | pages 785 | text 201 | plates 74 | blank 368 | other 138
+  monographmeropi00dres | None | pages 246 | text 115 | plates 34 | blank 87 | other 6
