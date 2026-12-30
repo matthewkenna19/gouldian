@@ -75,3 +75,24 @@ Gould, The Birds of Great Britain | search 'identifier:birdsgreatbrita*': 14 fou
       leaf 0 is a plate | matched to [] 
       leaf 1 is a plate | matched to [] 
     plates matched to a bird 0 | not matched 2
+  birdsgreatbrita3goul | The birds of Great Britain | v.3 (1873) | files: *_chocr.html.gz, *_djvu.txt, *_djvu.xml, *_hocr.html, *_hocr_pageindex.json.gz, *_hocr_searchtext.txt.gz, *_jp2.zip, *_scandata.xml
+    text from searchtext: 2069 pages
+    pages with only a few words (possible plates): 1051
+      leaf 0 | x OFF ge ; ; reo a : KE JS i. < : af . : ; 5 ae Z Soaebeerey || next: SE SSSBEESeS
+      leaf 1 | SE SSSBEESeS || next: Skedsasweussaas Lab naw ‘ : eee ‘ ; ; ; ower : : —— J Sinneemeaen
+      leaf 2 | Skedsasweussaas Lab naw ‘ : eee ‘ ; ; ; ower : : —— J Sinneemeaen || next: SUUSED ODE ER REE CSE SPHPRESOESERSSDESE UH SEED EESSEueezauue!
+      leaf 3 | SUUSED ODE ER REE CSE SPHPRESOESERSSDESE UH SEED EESSEueezauue! || next: ESESRESE RS.
+      leaf 4 | ESESRESE RS. || next: BAER DO EOS
+      leaf 5 | BAER DO EOS || next: 2B Oh £3 4) EE Se BD. WBS 0 GNA OW MO O3 Pe 6B GDB
+      leaf 6 | 2B Oh £3 4) EE Se BD. WBS 0 GNA OW MO O3 Pe 6B GDB || next: eee:
+      leaf 7 | eee: || next: ‘ ee
+      leaf 8 | ‘ ee || next: adedananeeseceueeeeueesesuauesaouasas P Y 3 2 eG ek a eh a Ga "i ae Ji
+      leaf 9 | adedananeeseceueeeeueesesuauesaouasas P Y 3 2 eG ek a eh a Ga "i ae JitAneneeowee > < a :  || next: CELL GD HE 0 HH Ue OP Rh RHE LA A ge OO He OH De OL
+      leaf 10 | CELL GD HE 0 HH Ue OP Rh RHE LA A ge OO He OH De OL || next: Se9e00aG50e0uucuquRuRaeES i he a kh hk kw ke dk bk a ck aU i a a a ek 
+      leaf 11 | Se9e00aG50e0uucuquRuRaeES i he a kh hk kw ke dk bk a ck aU i a a a ek z || next: i : H
+      leaf 12 | i : H || next: vs
+      leaf 13 | vs || next: is:
+  page pictures come from: https://archive.org/download/{item}/page/n{leaf}_w600.jpg
+      leaf 0 is a plate | matched to [] 
+      leaf 1 is a plate | matched to [] 
+    plates matched to a bird 0 | not matched 2
