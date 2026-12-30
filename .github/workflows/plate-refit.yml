@@ -1,0 +1,47 @@
+# Second pass over the plates taken from the library scans: each is fetched larger, stood upright, cut to its artwork and
+# its lettering read. Results go to the branch "plates-archive" (fit/, fit.json). Started by changing tools/plates/refit.json, or by hand.
+name: Stand the library plates upright and cut them to the artwork
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/plates/refit.json'
+permissions:
+  contents: write
+concurrency:
+  group: plate-refit
+  cancel-in-progress: false
+jobs:
+  refit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Get the tool, the checklist and the species keys
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /tools/
+            /world.json
+            /gbif.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pillow numpy onnxruntime opencv-python-headless pytesseract
+      - name: Text reader and bird detector
+        run: |
+          sudo apt-get install -y -qq tesseract-ocr > /dev/null
+          curl -sL -o yolox_tiny.onnx https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx
+          ls -la yolox_tiny.onnx
+      - name: Open the results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --single-branch --branch plates-archive "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out-archive || {
+            rm -rf out-archive; mkdir -p out-archive; cd out-archive; git init --quiet; git checkout --quiet --orphan plates-archive
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; cd ..; }
+          git -C out-archive config user.name "Gouldian plate search"
+          git -C out-archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Stand the plates upright, cut and read them
+        run: python tools/plates/refit.py
