@@ -62,3 +62,4 @@ Morris, A History of British Birds | search 'title:(history of British birds) AN
   historyofbritish04morr | 4 | pages 440 | text 234 | plates 61 | blank 134 | other 7
   historyofbritish05morr | 5 | pages 394 | text 191 | plates 48 | blank 146 | other 5
   birdsEuropeIGoul | v.1 (1837) | pages 236 | text 63 | plates 50 | blank 119 | other 0
+  birdsEuropeIIGoul | v.2 (1837) | pages 420 | text 99 | plates 95 | blank 221 | other 1
