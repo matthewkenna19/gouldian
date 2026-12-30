@@ -77,7 +77,24 @@ def main():
             if wk.get('take'): items += sorted(d['identifier'] for d in docs if re.search(wk['take'], d['identifier']))
         os.makedirs(os.path.join(OUT, 'ia', tag), exist_ok=True)
         for item in dict.fromkeys(items):
-            if index['items'].get(item, {}).get('done'): continue
+            it = index['items'].get(item, {})
+            if it.get('done') and it.get('pages') and not it.get('v3'):
+                kinds = list(it['kinds']); add = 0
+                for n, k in enumerate(kinds):
+                    if k != 'o': continue
+                    t = it['heads'].get(str(n), it['heads'].get(n, ''))
+                    if len(t.split()) >= 40: continue
+                    im = page_image(item, n)
+                    if im is None: continue
+                    q = fp.look(im)
+                    if q['ink'] > 0.8 or q['texty'] > 7.5 or q['ink'] < 0.02: continue
+                    im = fp.trim(im); w, h = im.size; nh = min(480, h); nw = round(w * nh / h)
+                    if nw > 760: nw = 760; nh = round(h * nw / w)
+                    im.resize((nw, nh), Image.LANCZOS).save(os.path.join(OUT, 'ia', tag, f'{item}_{n}.jpg'), quality=82, optimize=True)
+                    kinds[n] = 'u'; it['plates'].append({'n': n, 'w': nw, 'h': nh, 'cap': t[:200], 'rich': round(q['rich'], 3), 'col': False}); add += 1
+                it['kinds'] = ''.join(kinds); it['plates'].sort(key=lambda p: p['n']); it['v3'] = 1
+                if add: note(f'  {item}: {add} pages with little colour kept for checking'); save(index, f'{item}: {add} more to check')
+            if it.get('done'): continue
             if time.time() - t0 > CFG.get('minutes', 300) * 60: note('out of time; the rest waits for the next run'); save(index, 'Library scans: paused'); return
             b = get(f'https://archive.org/metadata/{item}')
             meta = json.loads(b) if b else {}; md = meta.get('metadata') or {}
@@ -93,12 +110,12 @@ def main():
                 if im is None: kinds.append('?'); continue
                 q = fp.look(im)
                 if q['ink'] < 0.012: kinds.append('b'); continue                     # blank
-                if q['ink'] > 0.8 or q['texty'] > 7.5 or not q['coloured']: kinds.append('o'); heads[n] = t[:340]; continue   # title page, plain print, endpaper
+                if q['ink'] > 0.8 or q['texty'] > 7.5 or (not q['coloured'] and (q['ink'] < 0.02 or len(t.split()) >= 40)): kinds.append('o'); heads[n] = t[:340]; continue   # title page, plain print, endpaper
                 im = fp.trim(im); w, h = im.size; nh = min(480, h); nw = round(w * nh / h)
                 if nw > 760: nw = 760; nh = round(h * nw / w)
                 im.resize((nw, nh), Image.LANCZOS).save(os.path.join(OUT, 'ia', tag, f'{item}_{n}.jpg'), quality=82, optimize=True)
-                kinds.append('p'); plates.append({'n': n, 'w': nw, 'h': nh, 'cap': t[:200], 'rich': round(q['rich'], 3)})
-            index['items'][item] = {'tag': tag, 'title': str(md.get('title'))[:80], 'vol': str(md.get('volume')), 'year': str(md.get('year') or md.get('date')), 'pages': len(text), 'kinds': ''.join(kinds), 'heads': heads, 'plates': plates, 'done': True}
+                kinds.append('p' if q['coloured'] else 'u'); plates.append({'n': n, 'w': nw, 'h': nh, 'cap': t[:200], 'rich': round(q['rich'], 3), 'col': bool(q['coloured'])})   # 'u': little colour (a white bird on white paper, or a plain print): checked with the bird detector afterwards
+            index['items'][item] = {'tag': tag, 'title': str(md.get('title'))[:80], 'vol': str(md.get('volume')), 'year': str(md.get('year') or md.get('date')), 'pages': len(text), 'kinds': ''.join(kinds), 'heads': heads, 'plates': plates, 'done': True, 'v3': 1}
             note(f"  {item} | {str(md.get('volume'))} | pages {len(text)} | text {kinds.count('t')} | plates {len(plates)} | blank {kinds.count('b')} | other {kinds.count('o')}")
             save(index, f'{item}: {len(plates)} plates')
     save(index, 'Library scans: done')
