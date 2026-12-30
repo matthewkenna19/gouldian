@@ -1,0 +1,40 @@
+# Searches Wikimedia Commons for old illustrated plates (and photos for birds that have none) and saves what it finds
+# to the branch "plates-data". Started by changing tools/plates/run.json, or by hand from the Actions tab.
+name: Find old plates on Wikimedia Commons
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/plates/run.json'
+permissions:
+  contents: write
+concurrency:
+  group: plates
+  cancel-in-progress: false
+jobs:
+  plates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Get the search tool and the species list
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /tools/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pillow numpy
+      - name: Open the results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --single-branch --branch plates-data "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out || {
+            rm -rf out; mkdir -p out; cd out; git init --quiet; git checkout --quiet --orphan plates-data
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; cd ..; }
+          git -C out config user.name "Gouldian plate search"
+          git -C out config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Search Wikimedia Commons
+        run: python tools/plates/find_plates.py
