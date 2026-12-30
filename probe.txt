@@ -25,3 +25,4 @@
   birdsaustralia9math | v.9 (1921-1922) | pages 652 | text 441 | plates 56 | blank 151 | other 0
   birdsaustralia10math | v.10 (1922-1923);suppl.2 (1923) | pages 606 | text 408 | plates 39 | blank 155 | other 0
   birdsaustralia11math | v.11 (1923-1924) | pages 716 | text 511 | plates 50 | blank 146 | other 5
+  birdsaustraliaxiimath | v.12 (1925-1927) | pages 592 | text 379 | plates 62 | blank 133 | other 14
