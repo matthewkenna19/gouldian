@@ -113,3 +113,4 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   monographpheasa3Beeb | v.3 (1922) | pages 420 | text 244 | plates 46 | blank 124 | other 2
   monographpheasa4Beeb | v.4 (1922) | pages 484 | text 251 | plates 49 | blank 176 | other 5
   Exoticornitholo00Scla | None | pages 422 | text 179 | plates 236 | blank 0 | other 3
+  Iconographieorn00DesMA | None | pages 468 | text 274 | plates 75 | blank 115 | other 1
