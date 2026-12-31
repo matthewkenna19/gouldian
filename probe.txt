@@ -160,3 +160,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   ParrotscaptivitIIIGree | v.3 (1887) | pages 216 | text 146 | plates 27 | blank 37 | other 2
   foreignfinchesin00butlrich | None | pages 463 | text 327 | plates 60 | blank 70 | other 2
   naturalhistoryd4phil | v.4 (1926) | pages 652 | text 426 | plates 31 | blank 179 | other 12
+  iconesaviumfigu00goul | pt.1-2 (1837-1838) | pages 92 | text 20 | plates 21 | blank 47 | other 0
