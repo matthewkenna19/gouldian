@@ -171,3 +171,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
     birdsofameri518391871audu | The birds of America, from drawings made in the United State | v.5 (1839) [1871] | 1871
   birdsofameri118391871audu | v.1 (1839) [1871] | pages 400 | text 236 | plates 70 | blank 88 | other 2
   birdsofameri218391871audu | v.2 (1839) [1871] | pages 354 | text 189 | plates 70 | blank 89 | other 2
+  birdsofameri318391871audu | v.3 (1839) [1871] | pages 390 | text 225 | plates 70 | blank 87 | other 4
