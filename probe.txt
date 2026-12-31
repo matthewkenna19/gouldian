@@ -204,3 +204,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   novitateszoologi32lond | 32 | pages 398 | text 306 | plates 6 | blank 48 | other 34
   novitateszoologi33lond | 33 | pages 480 | text 350 | plates 9 | blank 86 | other 31
   novitateszoologi34lond | 34 | pages 486 | text 289 | plates 12 | blank 112 | other 69
+  novitateszoologi99lond | 9 (Supplement) | pages 442 | text 14 | plates 17 | blank 404 | other 3
