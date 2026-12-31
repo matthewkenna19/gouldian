@@ -146,3 +146,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
     birdsofameri518391871audu | The birds of America, from drawings made in the United State | v.5 (1839) [1871] | 1871
   birdsCelebesnei1Meye | v.1 (1898) | pages 632 | text 495 | plates 18 | blank 108 | other 7
   birdscelebesnei2meye | 2 | pages 642 | text 491 | plates 29 | blank 116 | other 2
+  dievgelafrikas00reic | Atlas (1902) | pages 146 | text 1 | plates 43 | blank 77 | other 21
