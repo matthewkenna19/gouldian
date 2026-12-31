@@ -164,3 +164,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   faunaborealiamer22rich | pt.2 (1831) | pages 702 | text 554 | plates 51 | blank 92 | other 1
   birdsofhaitisand00cory | None | pages 266 | text 150 | plates 26 | blank 85 | other 1
   journalfrornit56deut | Jahrg. 56 | pages 664 | text 9 | plates 7 | blank 150 | other 494
+  journalfrornit57deut | Jahrg. 57 | pages 644 | text 8 | plates 20 | blank 171 | other 441
