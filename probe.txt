@@ -96,3 +96,7 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
     ibisns05brit | Ibis | 5, 1869 | 1859
   ibis02brit | 2, 1866 | pages 500 | text 444 | plates 9 | blank 41 | other 2
   ibis06brit | 6, 1864 | pages 518 | text 468 | plates 9 | blank 32 | other 5
+  ibis1041916brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis1141922brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis11865brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis11brit | 1, 1859 | pages 560 | text 499 | plates 14 | blank 24 | other 19
