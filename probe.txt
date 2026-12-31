@@ -147,3 +147,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   birdsCelebesnei1Meye | v.1 (1898) | pages 632 | text 495 | plates 18 | blank 108 | other 7
   birdscelebesnei2meye | 2 | pages 642 | text 491 | plates 29 | blank 116 | other 2
   dievgelafrikas00reic | Atlas (1902) | pages 146 | text 1 | plates 43 | blank 77 | other 21
+  pigeonsparmadam1knip | t.1 | pages 388 | text 193 | plates 87 | blank 102 | other 2
