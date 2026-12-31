@@ -151,3 +151,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   pigeonsparmadam2knip | t.2 | pages 252 | text 109 | plates 61 | blank 76 | other 2
   Iconographiedes00BonaA | None | pages 258 | text 74 | plates 62 | blank 116 | other 3
   iconographiedesp00char | None | pages 210 | text 55 | plates 50 | blank 98 | other 3
+  mobot31753003742951 | t.1 | pages 274 | text 140 | plates 127 | blank 0 | other 4
