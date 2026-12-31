@@ -62,7 +62,10 @@ def save(index, msg):
     json.dump(index, open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':'), ensure_ascii=False); open(os.path.join(OUT, 'probe.txt'), 'w').write('\n'.join(notes) + '\n')
     git('add', '-A'); r = git('commit', '-q', '-m', msg, check=False)
     if r.returncode == 0:
-        p = git('push', '-q', 'origin', 'HEAD:plates-archive', check=False); print('saved:', msg, '' if p.returncode == 0 else '| push failed: ' + p.stderr[-200:], flush=True)
+        p = git('push', '-q', 'origin', 'HEAD:plates-archive', check=False)
+        if p.returncode != 0:                                    # the branch moved on (the second-pass job saved): take its work in and try once more
+            git('pull', '-q', '--rebase', 'origin', 'plates-archive', check=False); p = git('push', '-q', 'origin', 'HEAD:plates-archive', check=False)
+        print('saved:', msg, '' if p.returncode == 0 else '| push failed: ' + p.stderr[-200:], flush=True)
 
 def main():
     ip = os.path.join(OUT, 'index.json'); index = json.load(open(ip)) if os.path.exists(ip) else {}
@@ -106,13 +109,14 @@ def main():
                     kinds[n] = 'u'; it['plates'].append({'n': n, 'w': nw, 'h': nh, 'cap': t[:200], 'rich': round(q['rich'], 3), 'col': False}); add += 1
                 it['kinds'] = ''.join(kinds); it['plates'].sort(key=lambda p: p['n']); it['v3'] = 1
                 if add: note(f'  {item}: {add} pages with little colour kept for checking'); save(index, f'{item}: {add} more to check')
+            if it.get('done') and not it.get('pages') and re.search(r'not[_ ]in[_ ]copyright|public ?domain', it.get('rights', ''), re.I): it = {}      # left alone by an earlier run that did not know this wording of the library's statement
             if it.get('done'): continue
             if time.time() - t0 > CFG.get('minutes', 300) * 60: note('out of time; the rest waits for the next run'); save(index, 'Library scans: paused'); return
             b = get(f'https://archive.org/metadata/{item}')
             meta = json.loads(b) if b else {}; md = meta.get('metadata') or {}
             if not md: note('  no such book:', item); continue
             rights = ' | '.join(str(md.get(k)) for k in ('possible-copyright-status', 'licenseurl', 'rights') if md.get(k))
-            if wk.get('check_rights') and not re.search(r'NOT_IN_COPYRIGHT|public domain|publicdomain', rights, re.I):
+            if wk.get('check_rights') and not re.search(r'NOT[_ ]IN[_ ]COPYRIGHT|public ?domain', rights, re.I):      # the library's own statement that the book is out of copyright, in either spelling
                 note(f'  {item}: left alone, the library does not mark it as out of copyright ({rights[:80] or "no statement"})'); index['items'][item] = {'tag': tag, 'done': True, 'v3': 1, 'pages': 0, 'kinds': '', 'heads': {}, 'plates': [], 'rights': rights[:120]}; continue
             text = pages_text(item, meta.get('files', []))
             if not text: note('  no page text for', item); index['items'][item] = {'tag': tag, 'done': True, 'pages': 0, 'kinds': '', 'heads': {}, 'plates': []}; continue
