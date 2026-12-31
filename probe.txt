@@ -167,3 +167,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   journalfrornit57deut | Jahrg. 57 | pages 644 | text 8 | plates 20 | blank 171 | other 441
   journalfrornit58deut | Jahrg. 58 | pages 1034 | text 12 | plates 14 | blank 50 | other 954
   journalfrornit59deut | Jahrg. 59 | pages 970 | text 6 | plates 17 | blank 173 | other 770
+  journalfrornit60deut | Jahrg. 60 | pages 770 | text 8 | plates 7 | blank 48 | other 704
