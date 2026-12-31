@@ -156,3 +156,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   monographoflorie00miva | None | pages 390 | text 176 | plates 63 | blank 144 | other 3
   monographofweave00bart | None | pages 274 | text 132 | plates 32 | blank 99 | other 7
   ParrotscaptivitIGree | v.1 (1884) | pages 222 | text 151 | plates 27 | blank 38 | other 2
+  ParrotscaptivitIIGree | v.2 (1884) | pages 194 | text 122 | plates 27 | blank 39 | other 2
