@@ -124,3 +124,4 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   gamebirdsofindia01hume | v.1 | pages 392 | text 269 | plates 52 | blank 62 | other 5
   gamebirdsofindia02hume | v.2 | pages 364 | text 245 | plates 44 | blank 69 | other 2
   gamebirdsofindia03hume | v.3 | pages 566 | text 411 | plates 65 | blank 72 | other 14
+  historyofbirdso01bree | v.1 (1859) | pages 342 | text 206 | plates 46 | blank 7 | other 79
