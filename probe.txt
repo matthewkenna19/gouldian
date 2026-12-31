@@ -153,3 +153,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   iconographiedesp00char | None | pages 210 | text 55 | plates 50 | blank 98 | other 3
   mobot31753003742951 | t.1 | pages 274 | text 140 | plates 127 | blank 0 | other 4
   mobot31753003742969 | t.2 | pages 230 | text 117 | plates 78 | blank 0 | other 32
+  monographoflorie00miva | None | pages 390 | text 176 | plates 63 | blank 144 | other 3
