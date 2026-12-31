@@ -407,7 +407,180 @@
     "title:(\"birds of America\") AND creator:(Audubon) AND mediatype:texts AND identifier:birdsofameri*"
    ],
    "take": "^birdsofameri\\d18391871audu$"
+  },
+  {
+   "tag": "mc",
+   "name": "Meyer and Wiglesworth, The Birds of Celebes (1898)",
+   "check_rights": true,
+   "items": [
+    "birdsCelebesnei1Meye",
+    "birdscelebesnei2meye"
+   ]
+  },
+  {
+   "tag": "ra",
+   "name": "Reichenow, Die Vögel Afrikas, Atlas (1902)",
+   "check_rights": true,
+   "items": [
+    "dievgelafrikas00reic"
+   ]
+  },
+  {
+   "tag": "kp",
+   "name": "Knip and Temminck, Les Pigeons (1838)",
+   "check_rights": true,
+   "items": [
+    "pigeonsparmadam1knip",
+    "pigeonsparmadam2knip"
+   ]
+  },
+  {
+   "tag": "bi",
+   "name": "Bonaparte, Iconographie des pigeons (1857)",
+   "check_rights": true,
+   "items": [
+    "Iconographiedes00BonaA"
+   ]
+  },
+  {
+   "tag": "sp",
+   "name": "Souancé, Iconographie des perroquets (1857)",
+   "check_rights": true,
+   "items": [
+    "iconographiedesp00char"
+   ]
+  },
+  {
+   "tag": "lp",
+   "name": "Levaillant, Histoire naturelle des perroquets (1801-05)",
+   "check_rights": true,
+   "items": [
+    "mobot31753003742951",
+    "mobot31753003742969"
+   ]
+  },
+  {
+   "tag": "ml",
+   "name": "Mivart, A Monograph of the Lories (1896)",
+   "check_rights": true,
+   "items": [
+    "monographoflorie00miva"
+   ]
+  },
+  {
+   "tag": "bw",
+   "name": "Bartlett, A Monograph of the Weaver-birds (1888)",
+   "check_rights": true,
+   "items": [
+    "monographofweave00bart"
+   ]
+  },
+  {
+   "tag": "gc",
+   "name": "Greene, Parrots in Captivity (1884-87)",
+   "check_rights": true,
+   "items": [
+    "ParrotscaptivitIGree",
+    "ParrotscaptivitIIGree",
+    "ParrotscaptivitIIIGree"
+   ]
+  },
+  {
+   "tag": "bf",
+   "name": "Butler, Foreign Finches in Captivity (1894-96)",
+   "check_rights": true,
+   "items": [
+    "foreignfinchesin00butlrich"
+   ]
+  },
+  {
+   "tag": "pd",
+   "name": "Phillips, A Natural History of the Ducks (1922-26)",
+   "check_rights": true,
+   "items": [
+    "naturalhistoryd4phil"
+   ]
+  },
+  {
+   "tag": "gv",
+   "name": "Gould, Icones Avium (1837-38)",
+   "check_rights": true,
+   "items": [
+    "iconesaviumfigu00goul"
+   ]
+  },
+  {
+   "tag": "fb",
+   "name": "Swainson and Richardson, Fauna Boreali-Americana: The Birds (1831)",
+   "check_rights": true,
+   "items": [
+    "faunaborealiamer22rich"
+   ]
+  },
+  {
+   "tag": "ch",
+   "name": "Cory, The Birds of Haiti and San Domingo (1885)",
+   "check_rights": true,
+   "items": [
+    "birdsofhaitisand00cory"
+   ]
+  },
+  {
+   "tag": "jo",
+   "name": "Journal für Ornithologie (1908-21)",
+   "check_rights": true,
+   "items": [
+    "journalfrornit56deut",
+    "journalfrornit57deut",
+    "journalfrornit58deut",
+    "journalfrornit59deut",
+    "journalfrornit60deut",
+    "journalfrornit63deut",
+    "journalfrornit64deut",
+    "journalfrornit65deut",
+    "journalfrornit66deut",
+    "journalfrornit67deut",
+    "journalfrornit68deut",
+    "journalfrornit69deut"
+   ]
+  },
+  {
+   "tag": "nz",
+   "name": "Novitates Zoologicae (1894-1927)",
+   "check_rights": true,
+   "items": [
+    "novitateszoologi01lond",
+    "novitateszoologi02lond",
+    "novitateszoologi03lond",
+    "novitateszoologi04lond",
+    "novitateszoologi05lond",
+    "novitateszoologi06lond",
+    "novitateszoologi07lond",
+    "novitateszoologi08lond",
+    "novitateszoologi09lond",
+    "novitateszoologi11lond",
+    "novitateszoologi12lond",
+    "novitateszoologi13lond",
+    "novitateszoologi14lond",
+    "novitateszoologi15lond",
+    "novitateszoologi16lond",
+    "novitateszoologi17lond",
+    "novitateszoologi18lond",
+    "novitateszoologi19lond",
+    "novitateszoologi21lond",
+    "novitateszoologi22lond",
+    "novitateszoologi24lond",
+    "novitateszoologi25lond",
+    "novitateszoologi26lond",
+    "novitateszoologi27lond",
+    "novitateszoologi28lond",
+    "novitateszoologi30lond",
+    "novitateszoologi32lond",
+    "novitateszoologi33lond",
+    "novitateszoologi34lond",
+    "novitateszoologi99lond"
+   ]
   }
  ],
- "run": 6
+ "run": 7
 }
