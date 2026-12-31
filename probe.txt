@@ -162,3 +162,4 @@ Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds 
   naturalhistoryd4phil | v.4 (1926) | pages 652 | text 426 | plates 31 | blank 179 | other 12
   iconesaviumfigu00goul | pt.1-2 (1837-1838) | pages 92 | text 20 | plates 21 | blank 47 | other 0
   faunaborealiamer22rich | pt.2 (1831) | pages 702 | text 554 | plates 51 | blank 92 | other 1
+  birdsofhaitisand00cory | None | pages 266 | text 150 | plates 26 | blank 85 | other 1
