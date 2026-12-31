@@ -84,6 +84,19 @@ def main():
             text = pages_text(item, meta.get('files', []))
             if text: json.dump({'title': str((meta.get('metadata') or {}).get('title'))[:120], 'year': str((meta.get('metadata') or {}).get('year') or (meta.get('metadata') or {}).get('date')), 'pages': text}, open(fpth, 'w'), ensure_ascii=False); note(f'   words of {item}: {len(text)} pages')
         save(index, 'Reference texts')
+    # the words of some pages with their place on the page, for tables that have to be read by column (e.g. Temminck's
+    # "Tableau methodique", which gives the species of each numbered plate of Buffon and of Temminck)
+    os.makedirs(os.path.join(OUT, 'words'), exist_ok=True)
+    for wp in CFG.get('word_pages', []):
+        item = wp['item']; fpth = os.path.join(OUT, 'words', f"{item}_{wp['from']}_{wp['to']}.json")
+        if os.path.exists(fpth): continue
+        b = get(f'https://archive.org/download/{item}/{item}_djvu.xml', timeout=900)
+        if not b: note('words: no text for', item); continue
+        obs = b.decode('utf-8', 'replace').split('<OBJECT')[1:]; pages = {}
+        for n in range(wp['from'], min(wp['to'] + 1, len(obs))):
+            pages[n] = {'head': obs[n][:300], 'words': [[c, clean(t)] for c, t in re.findall(r'<WORD coords="([\d,]+)"[^>]*>([^<]*)</WORD>', obs[n])]}
+        json.dump(pages, open(fpth, 'w'), separators=(',', ':'), ensure_ascii=False); note('words:', item, len(pages), 'pages')
+        save(index, 'Words with their positions: ' + item)
     for wk in CFG['works']:
         tag = wk['tag']; items = list(wk.get('items', []))
         for q in wk.get('search', []):
