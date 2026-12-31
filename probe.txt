@@ -110,3 +110,4 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   monographBucero00Elli | None | pages 314 | text 135 | plates 173 | blank 0 | other 2
   monographpheasa1Beeb | v.1 (1918) | pages 414 | text 261 | plates 38 | blank 104 | other 7
   monographpheasa2Beeb | v.2 (1921) | pages 504 | text 303 | plates 48 | blank 146 | other 3
+  monographpheasa3Beeb | v.3 (1922) | pages 420 | text 244 | plates 46 | blank 124 | other 2
