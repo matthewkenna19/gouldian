@@ -4,13 +4,12 @@
  "threads": 4,
  "minutes": 330,
  "first": [
-  "jo",
-  "nz"
+  "te"
  ],
- "run": 10,
+ "run": 11,
  "keys": null,
  "tags": [
-  "jo",
-  "nz"
- ]
+  "te"
+ ],
+ "need": "num"
 }

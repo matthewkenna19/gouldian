@@ -87,6 +87,13 @@ def read_words(im, lang='eng'):
         return re.sub(r'\s+', ' ', pytesseract.image_to_string(g, lang=lang, config='--psm 6')).strip()[:300]
     except Exception as e: return ''
 
+def read_digits(im):
+    try:
+        import pytesseract
+        g = im.convert('L'); g = g.resize((g.width * 3, g.height * 3), Image.LANCZOS)
+        return re.sub(r'\s+', ' ', pytesseract.image_to_string(g, config='--psm 11 -c tessedit_char_whitelist=0123456789')).strip()[:60]
+    except Exception as e: return ''
+
 def one(job):
     """One plate page: the artwork is cut out as it lies on the page (it is stood upright afterwards, from the evidence
     recorded here: where the lettering is, which way it runs, what it says read each way, and the bird detector's view)."""
@@ -109,6 +116,9 @@ def one(job):
     words['right'] = read_words(page.crop((int(min(x1 - pad, 0.75 * W)), 0, W, H)).rotate(270, expand=True), lang)
     words['left'] = read_words(page.crop((0, 0, int(max(x0 + pad, 0.25 * W)), H)).rotate(90, expand=True), lang)
     if tag == 'bu': words['above'] = read_words(page.crop((0, 0, W, int(max(y0 + pad, 0.2 * H)))), lang)      # Buffon: the plate number is printed above the picture
+    if tag == 'te':                                              # Temminck: a small plate number in the top corner, right or left
+        words['above'] = read_words(page.crop((0, 0, W, int(max(y0 + pad, 0.2 * H)))), lang)
+        words['num'] = ' | '.join(read_digits(page.crop(b)) for b in ((int(0.5 * W), 0, W, int(0.2 * H)), (0, 0, int(0.5 * W), int(0.2 * H))))
     out = page.crop((int(x0), int(y0), int(round(x1)), int(round(y1)))); w, h = out.size; f = CFG.get('side', 600) / max(w, h)
     if f < 1: out = out.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
     os.makedirs(os.path.join(OUT, 'fit', tag), exist_ok=True); out.save(os.path.join(OUT, 'fit', tag, key + '.jpg'), quality=83, optimize=True)
@@ -132,7 +142,8 @@ def main():
         if only and it['tag'] not in only: continue
         if CFG.get('items') and item not in CFG['items']: continue
         for p in it.get('plates', [])[:CFG.get('limit', 10 ** 6)]:
-            if fit.get(f"{item}_{p['n']}", {}).get('v') != 3: jobs.append((it['tag'], item, p['n']))
+            rec = fit.get(f"{item}_{p['n']}", {})
+            if rec.get('v') != 3 or (CFG.get('need') and not rec.get('fail') and CFG['need'] not in (rec.get('words') or {})): jobs.append((it['tag'], item, p['n']))
     kp = os.path.join(HERE, 'refit_keys.json')
     if os.path.exists(kp) and CFG.get('keys'):                  # do the plates that are shown in the app first; the rest on a later run
         want = json.load(open(kp)); rank = {k: i for i, k in enumerate(want.get('first', []) + (want.get('then', []) if CFG['keys'] == 'all' else []))}
