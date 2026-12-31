@@ -125,3 +125,48 @@ Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological mis
   gamebirdsofindia02hume | v.2 | pages 364 | text 245 | plates 44 | blank 69 | other 2
   gamebirdsofindia03hume | v.3 | pages 566 | text 411 | plates 65 | blank 72 | other 14
   historyofbirdso01bree | v.1 (1859) | pages 342 | text 206 | plates 46 | blank 7 | other 79
+Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds of America") AND creator:(Audubon) AND mediatype:texts AND identifier:birdsofameri*': 43 found
+    birdsofamerica0000john_v1b5 | The Birds of America | None | 1937
+    birdsofameri418391871audu | The birds of America, from drawings made in the United State | v.4 (1839) [1871] | 1871
+    birdsofamerica0007audu | The birds of America | 7 | 1967
+    birdsofameri618391871audu | The birds of America, from drawings made in the United State | v.6 (1839) [1871] | 1871
+    birdsofamericafr07audu | The birds of America : from drawings made in the United Stat | v 7 | 1840
+    birdsofamerica0000audu | Birds of America | None | 1950
+    birdsofameri118391871audu | The birds of America, from drawings made in the United State | v.1 (1839) [1871] | 1871
+    birdsofamerica0002john | The Birds of America | 2 | 1967
+    birdsofamerica0000audu_t6z7 | The birds of America | None | 1946
+    birdsofamerica0000john_b6e4 | the birds of america | None | 1937
+    birdsofamerica0000john_x6j7 | The Birds Of America | None | 1967
+    birdsofamerica0002audu | The birds of America | 2 | 1967
+    birdsofamerica0007audu_j5x0 | The birds of America | 7 | 1967
+    birdsofamerica00audu | The birds of America | None | 1937
+    birdsofameri218391871audu | The birds of America, from drawings made in the United State | v.2 (1839) [1871] | 1871
+    birdsofameri718391871audu | The birds of America, from drawings made in the United State | v.7 (1839) [1871] | 1871
+    birdsofamerica0000audu_n3p7 | The birds of America | None | 1967
+    birdsofamericafr02audu | The birds of America : from drawings made in the United Stat | v 2 | 1840
+    birdsofamerica0003audu | The birds of America | 3 | 1967
+    birdsofamerica0000john_o7m8 | The Birds of America | None | 1937
+    birdsofamerica0006john | The birds of america | 6 | 1967
+    birdsofamerica0006audu | The birds of America | 6 | 1967
+    birdsofamerica0000audu_u1t7 | The birds of America | 5 | 1967
+    birdsofamerica0000john_g5k1 | The birds of America | None | 1937
+    birdsofamericafr06audu | The birds of America : from drawings made in the United Stat | v 6 | 1840
+    birdsofamerica0000unse_y7a5 | the birds of america | None | 1937
+    birdsofamerica0001audu_g0r2 | The birds of America | 1 | 1967
+    birdsofamerica0000john | the birds of america | None | 1941
+    birdsofameri318391871audu | The birds of America, from drawings made in the United State | v.3 (1839) [1871] | 1871
+    birdsofameri818391871audu | The birds of America, from drawings made in the United State | v.8 (1839) [1871] | 1871
+    birdsofamerica0000audu_j3p8 | The birds of America | None | 1967
+    birdsofamericafr05audu | The birds of America : from drawings made in the United Stat | v 5 | 1840
+    birdsofamerica0000unse_v2f7 | The birds of America | None | 1965
+    birdsofamerica0001audu | The birds of America | 1 | 1967
+    birdsofamerica0005audu | The birds of America | 5 | 1967
+    birdsofamericafr04audu | The birds of America : from drawings made in the United Stat | v 4 | 1840
+    birdsofamericafr0000john | The Birds of America from Original Drawings by John James Au | None | 1941
+    birdsofamerica0003audu_e3p7 | The birds of America | 3 | 1967
+    birdsofamericaby0000unse | The Birds of America by John James Audubon (Macmillan 1965 e | None | 1965
+    birdsofamericafr03audu | The birds of America : from drawings made in the United Stat | v 3 | 1840
+    birdsofamericafr01audu | The birds of America : from drawings made in the United Stat | v 1 | 1840
+    birdsofamericaco0000audu | Birds of America : the complete collection of 435 illustrati | None | 1997
+    birdsofameri518391871audu | The birds of America, from drawings made in the United State | v.5 (1839) [1871] | 1871
+  birdsofameri118391871audu | v.1 (1839) [1871] | pages 400 | text 236 | plates 70 | blank 88 | other 2
