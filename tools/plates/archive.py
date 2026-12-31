@@ -35,6 +35,7 @@ def search(q):
 
 def clean(t):
     t = t.replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"').replace('&apos;', "'")
+    t = t.replace('\u00e6', 'ae').replace('\u0153', 'oe').replace('\u00c6', 'Ae').replace('\u0152', 'Oe')      # ligatures in Latin names
     return re.sub(r'\s+', ' ', unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode()).strip()
 
 def pages_text(item, files):
