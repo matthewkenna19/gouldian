@@ -103,3 +103,8 @@ The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:i
   ibis23brit | 2, ser. 3, 1872 | pages 564 | text 478 | plates 15 | blank 56 | other 11
   ibis28brit | 2, ser. 8, 1902 | pages 784 | text 651 | plates 16 | blank 91 | other 22
   ibis36brit | 6, ser. 4, 1882 | pages 738 | text 640 | plates 16 | blank 47 | other 31
+  ibis621890brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis641892brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis861906brit: left alone, the library does not mark it as out of copyright (no statement)
+  ibis9119078190106brit: left alone, the library does not mark it as out of copyright (no statement)
+  monographBucero00Elli | None | pages 314 | text 135 | plates 173 | blank 0 | other 2
