@@ -1,1 +1,147 @@
 words: nouveaurecueildv1temm 112 pages
+Catalogue of the Birds in the British Museum (1874-98) | search 'title:("catalogue of the birds in the British Museum") AND mediatype:texts AND identifier:catalogueofbirds*': 31 found
+    catalogueofbirds03brit | Catalogue of the Birds in the British Museum | Vol 3 - Vol 3 | 1874
+    catalogueofbirds30brit | Catalogue of the birds in the British Museum | v.20 | 1874
+    catalogueofbirds05brit | Catalogue of the Birds in the British Museum | Vol 5 - Vol 5 | 1874
+    catalogueofbirds15brit | Catalogue of the Birds in the British Museum | Vol 15 - Vol 15 | 1874
+    catalogueofbirds11brit | Catalogue of the Birds in the British Museum | Vol 11 - Vol 11 | 1874
+    catalogueofbirds18brit | Catalogue of the Birds in the British Museum | Vol 18 - Vol 18 | 1874
+    catalogueofbirds24brit | Catalogue of the Birds in the British Museum | Vol 24 - Vol 24 | 1874
+    catalogueofbirds21brit | Catalogue of the Birds in the British Museum | Vol 21 - Vol 21 | 1874
+    catalogueofbirds04brit | Catalogue of the Birds in the British Museum | Vol 4 - Vol 4 | 1874
+    catalogueofbirds06brit | Catalogue of the Birds in the British Museum | Vol 6 - Vol 6 | 1874
+    catalogueofbirds07brit | Catalogue of the Birds in the British Museum | Vol 7 - Vol 7 | 1874
+    catalogueofbirds12brit | Catalogue of the Birds in the British Museum | Vol 12 - Vol 12 | 1874
+    catalogueofbirds20brit | Catalogue of the Birds in the British Museum | Vol 20 - Vol 20 | 1874
+    catalogueofbirds08brit | Catalogue of the Birds in the British Museum | Vol 8 - Vol 8 | 1874
+    catalogueofbirds09brit | Catalogue of the Birds in the British Museum | Vol 9 - Vol 9 | 1874
+    catalogueofbirds01brit | Catalogue of the Birds in the British Museum | Vol 1 - Vol 1 | 1874
+    catalogueofbirds19briti | Catalogue of the birds in the British Museum | v.19 | 1874
+    catalogueofbirds02brit | Catalogue of the Birds in the British Museum | Vol 2 - Vol 2 | 1874
+    catalogueofbirds21briti | Catalogue of the birds in the British Museum | v.21 | 1874
+    catalogueofbirds25brit | Catalogue of the Birds in the British Museum | Vol 25 - Vol 25 | 1874
+    catalogueofbirds26brit | Catalogue of the Birds in the British Museum | Vol 26 - Vol 26 | 1874
+    catalogueofbirds13brit | Catalogue of the Birds in the British Museum | Vol 13 - Vol 13 | 1874
+    catalogueofbirds16brit | Catalogue of the Birds in the British Museum | Vol 16 - Vol 16 | 1874
+    catalogueofbirds27brit | Catalogue of the Birds in the British Museum | Vol 27 - Vol 27 | 1874
+    catalogueofbirds14brit | Catalogue of the Birds in the British Museum | Vol 14 - Vol 14 | 1874
+    catalogueofbirds23brit | Catalogue of the Birds in the British Museum | Vol 23 - Vol 23 | 1874
+    catalogueofbirds17brit | Catalogue of the Birds in the British Museum | Vol 17 - Vol 17 | 1874
+    catalogueofbirds10brit | Catalogue of the Birds in the British Museum | Vol 10 - Vol 10 | 1874
+    catalogueofbirds19brit | Catalogue of the Birds in the British Museum | Vol 19 - Vol 19 | 1874
+    catalogueofbirds18briti | Catalogue of the birds in the British Museum | v.18 | 1874
+    catalogueofbirds22brit | Catalogue of the Birds in the British Museum | Vol 22 - Vol 22 | 1874
+The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:ibis*brit': 60 found
+    ibis451881brit | The Ibis | ser.4:v.5=no.17-20 (1881) | 1859
+    ibis1121920brit | The Ibis | ser.11:v.2=no.[5-8] (1920) | 1859
+    ibis35brit | Ibis | 3, ser. 5, 1885 | 1859
+    ibis14brit | Ibis | 1, ser. 4, 1877 | 1859
+    ibis311brit | Ibis | 3, ser. 11, 1921 | 1859
+    ibis721896brit | The Ibis | ser.7:v.2=no.5-8 (1896) | 1859
+    ibis310brit | Ibis | 3, ser. 10, 1915 | 1859
+    ibis58brit | Ibis | 5, ser. 8, 1905 | 1859
+    ibis651893brit | The Ibis | ser.6:v.5=no.17-20 (1893) | 1859
+    ibis661894188994brit | The Ibis | ser.6:v.6=no.21-24;Index v.1-6 (1889-1894) | 1859
+    ibis821902brit | The Ibis | ser.8:v.2=no.5-8 (1902) | 1859
+    ibis1185brit | Ibis | Vol.1 (1859) | 1859
+    ibis04brit | Ibis | 4, 1862 | 1859
+    ibis25brit | Ibis | 2, ser. 5, 1884 | 1859
+    ibis331873brit | The Ibis | ser.3:v.3=no.9-12;Suppl.:v.3 (1873) | 1859
+    ibis831903brit | The Ibis | ser.8:v.3=no.9-12 (1903) | 1859
+    ibis1011913brit | The Ibis | ser.10:v.1=no.1-4 (1913) | 1859
+    ibis57brit | Ibis | 5, ser. 7, 1899 | 1859
+    ibis18591brit | Ibis | 1859-1894 | 1859
+    ibis21brit | Ibis | 2, 1860 | 1859
+    ibis24brit | Ibis | 2, ser. 4, 1878 | 1859
+    ibisinternationa1141brit | Ibis : the international journal of avian science | v.1:no.1-4 (1859) | 1859
+    ibis1877brit | Ibis | 1877-1894 | 1859
+    ibis39brit | Ibis | 3, ser. 9, 1909 | 1859
+    ibisi29brit | Ibis | 2, ser. 9, 1908 | 1859
+    ibis1111919brit | The Ibis | ser.11:v.1=no.[1-4] (1919) | 1859
+    ibis34brit | Ibis | 4, ser. 3, 1879 | 1859
+    ibis45brit | Ibis | 4, ser. 5, 1896 | 1859
+    ibis49brit | Ibis | 4, ser. 9, 1910 | 1859
+    ibis63brit | Ibis | 6, ser. 3, 1876 | 1859
+    ibis_21914brit | The Ibis | ser.10:v.2=no.[5-8] (1914) | 1859
+    ibis1021915brit | The Ibis | Suppl.2:ser.10:v.2 (1915) | 1859
+    ibis441880brit | The Ibis | ser.4:v.4 (1880) | 1859
+    ibis53brit | Ibis | 5, ser. 3, 1875 | 1859
+    ibis61870brit | The Ibis | ser.2:v.6=no.21-24;Index v.1-6 (1865-1870) | 1859
+    ibisns03brit | Ibis | 3, 1867 | 1859
+    ibis1061918191318brit | The Ibis | ser.10:v.6=no.[21-24];Index v.1-6 (1913-1918) | 1859
+    ibis43brit | Ibis | 4, ser. 3, 1874 | 1859
+    ibis611889brit | The Ibis | ser.6:v.1=no.1-4 (1889) | 1859
+    ibis841904brit | The Ibis | ser.8:v.4=no.13-16 (1904) | 1859
+    ibis41868brit | The Ibis | ser.2:v.4=no.13-16 (1868) | 1859
+    ibis47brit | Ibis | 4, ser. 7, 1898 | 1859
+    ibis511883brit | The Ibis | ser.5:v.1=no.1-4 (1883) | 1859
+    ibis05brit | Ibis | 5, 1863 | 1859
+    ibis13brit | Ibis | 1, ser. 3, 1871 | 1859
+    ibis29brit | Ibis | 2, ser. 9, Jubilee Supplement | 1859
+    ibis67brit | Ibis | 6, ser. 7, 1900 | 1859
+    ibis23brit | Ibis | 2, ser. 3, 1872 | 1859
+    ibis28brit | Ibis | 2, ser. 8, 1902 | 1859
+    ibis641892brit | The Ibis | ser.6:v.4=no.13-16 (1892) | 1859
+    ibis02brit | Ibis | 2, 1866 | 1859
+    ibis06brit | Ibis | 6, 1864 | 1859
+    ibis1041916brit | The Ibis | ser.10:v.4=no.[13-16] (1916) | 1859
+    ibis861906brit | The Ibis | ser.8:v.6=no.21-24 (1906) | 1859
+    ibis03brit | Ibis | 3, 1861 | 1859
+    ibis1859brit | Ibis | 1859-1876 | 1859
+    ibis510brit | Ibis | 5, ser. 10, 1917 | 1859
+    ibis55brit | Ibis | 5, ser. 5, 1887 | 1859
+    ibis561888188388brit | The Ibis | ser.5:v.6=no.21-24;Index v.1-6 (1883-1888) | 1859
+    ibis951911brit | The Ibis | ser.9:v.5=no.17-20 (1911) [Lacks Pl.III] | 1859
+The Ibis (1859-1921) | search 'title:(ibis) AND mediatype:texts AND identifier:ibisns*': 2 found
+    ibisns05brit | Ibis | 5, 1869 | 1859
+    ibisns03brit | Ibis | 3, 1867 | 1859
+Rowley, Ornithological Miscellany (1876-78) | search 'title:("ornithological miscellany") AND mediatype:texts': 5 found
+    Ornithologicalm2 | Ornithological miscellany | v.2 (1877) | 1876
+    jstor-4070282 | Ornithological Miscellany from Audubon Wardens | 26 | 1909
+    ornithologicalmi01rowl | Ornithological miscellany | v.1 (1876) | 1876
+    biostor-125333 | Ornithological Miscellany from Audubon Wardens | 26 | 1909
+    ornithologicalmi03rowl | Ornithological miscellany | v.3 (1878) | 1876
+Audubon, The Birds of America, octavo edition (1839-44) | search 'title:("birds of America") AND creator:(Audubon) AND mediatype:texts AND identifier:birdsofameri*': 43 found
+    birdsofamerica0000unse_y7a5 | the birds of america | None | 1937
+    birdsofamerica0001audu_g0r2 | The birds of America | 1 | 1967
+    birdsofamerica0006audu | The birds of America | 6 | 1967
+    birdsofameri418391871audu | The birds of America, from drawings made in the United State | v.4 (1839) [1871] | 1871
+    birdsofamerica0007audu | The birds of America | 7 | 1967
+    birdsofamerica0000john_o7m8 | The Birds of America | None | 1937
+    birdsofamerica0000audu_u1t7 | The birds of America | 5 | 1967
+    birdsofamerica0000john_g5k1 | The birds of America | None | 1937
+    birdsofamericafr06audu | The birds of America : from drawings made in the United Stat | v 6 | 1840
+    birdsofamerica0000audu_n3p7 | The birds of America | None | 1967
+    birdsofamericafr02audu | The birds of America : from drawings made in the United Stat | v 2 | 1840
+    birdsofamerica0000john | the birds of america | None | 1941
+    birdsofamerica0000john_v1b5 | The Birds of America | None | 1937
+    birdsofamerica0000audu_t6z7 | The birds of America | None | 1946
+    birdsofamerica0000john_b6e4 | the birds of america | None | 1937
+    birdsofamerica0000john_x6j7 | The Birds Of America | None | 1967
+    birdsofamerica0002audu | The birds of America | 2 | 1967
+    birdsofamerica0007audu_j5x0 | The birds of America | 7 | 1967
+    birdsofamerica00audu | The birds of America | None | 1937
+    birdsofamerica0003audu | The birds of America | 3 | 1967
+    birdsofamericafr05audu | The birds of America : from drawings made in the United Stat | v 5 | 1840
+    birdsofamerica0000audu_j3p8 | The birds of America | None | 1967
+    birdsofamerica0006john | The birds of america | 6 | 1967
+    birdsofamerica0000unse_v2f7 | The birds of America | None | 1965
+    birdsofamerica0001audu | The birds of America | 1 | 1967
+    birdsofamerica0005audu | The birds of America | 5 | 1967
+    birdsofamericafr04audu | The birds of America : from drawings made in the United Stat | v 4 | 1840
+    birdsofamericafr0000john | The Birds of America from Original Drawings by John James Au | None | 1941
+    birdsofameri718391871audu | The birds of America, from drawings made in the United State | v.7 (1839) [1871] | 1871
+    birdsofamerica0003audu_e3p7 | The birds of America | 3 | 1967
+    birdsofamerica0002john | The Birds of America | 2 | 1967
+    birdsofamericafr07audu | The birds of America : from drawings made in the United Stat | v 7 | 1840
+    birdsofamerica0000audu | Birds of America | None | 1950
+    birdsofamericafr03audu | The birds of America : from drawings made in the United Stat | v 3 | 1840
+    birdsofamericaco0000audu | Birds of America : the complete collection of 435 illustrati | None | 1997
+    birdsofamericafr01audu | The birds of America : from drawings made in the United Stat | v 1 | 1840
+    birdsofameri118391871audu | The birds of America, from drawings made in the United State | v.1 (1839) [1871] | 1871
+    birdsofameri618391871audu | The birds of America, from drawings made in the United State | v.6 (1839) [1871] | 1871
+    birdsofameri518391871audu | The birds of America, from drawings made in the United State | v.5 (1839) [1871] | 1871
+    birdsofameri218391871audu | The birds of America, from drawings made in the United State | v.2 (1839) [1871] | 1871
+    birdsofamericaby0000unse | The Birds of America by John James Audubon (Macmillan 1965 e | None | 1965
+    birdsofameri818391871audu | The birds of America, from drawings made in the United State | v.8 (1839) [1871] | 1871
+    birdsofameri318391871audu | The birds of America, from drawings made in the United State | v.3 (1839) [1871] | 1871
